@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediConnect — Admin Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--teal:#0E8A87;--tl:#16C8C5;--td:#076260;--coral:#F4845F;--dark:#0A1628;--text:#2C3E50;--muted:#6B7C8D;--border:#E2E8F0;--white:#fff;--cream:#F8FAF9;--ok:#27AE60;--err:#E74C3C;--gold:#F39C12;--fb:'DM Sans',sans-serif;--fd:'Playfair Display',serif}
+html,body{height:100%;font-family:var(--fb);background:#0F172A;color:var(--text)}
+body{display:flex}
+/* SIDEBAR */
+.sb{width:240px;background:#1E293B;height:100vh;position:sticky;top:0;display:flex;flex-direction:column;border-right:1px solid rgba(255,255,255,.06);flex-shrink:0}
+.sb-logo{padding:24px 20px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sb-logo .l1{font-family:var(--fd);color:white;font-size:1.2rem;font-weight:700}
+.sb-logo .l2{font-size:.72rem;color:rgba(255,255,255,.4);margin-top:2px;text-transform:uppercase;letter-spacing:.5px}
+.sb-nav{padding:16px 0;flex:1}
+.sn-item{display:flex;align-items:center;gap:12px;padding:11px 20px;cursor:pointer;color:rgba(255,255,255,.6);font-size:.875rem;font-weight:500;transition:all .2s;border-left:3px solid transparent}
+.sn-item:hover{background:rgba(255,255,255,.05);color:white}
+.sn-item.on{background:rgba(14,138,135,.15);color:var(--tl);border-left-color:var(--tl)}
+.sn-icon{font-size:1.1rem;width:20px;text-align:center}
+.sb-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.06)}
+.sb-user{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.su-av{width:34px;height:34px;background:rgba(14,138,135,.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.su-info strong{display:block;color:white;font-size:.82rem}
+.su-info span{font-size:.72rem;color:rgba(255,255,255,.4)}
+.btn-logout{width:100%;padding:8px;background:rgba(231,76,60,.15);color:#E74C3C;border:1px solid rgba(231,76,60,.3);border-radius:8px;cursor:pointer;font-size:.8rem;font-weight:600;font-family:var(--fb)}
+/* MAIN */
+.main{flex:1;overflow-y:auto;background:var(--cream)}
+.topbar{background:white;padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.tb-title{font-size:1.1rem;font-weight:700;color:var(--dark)}
+.tb-right{display:flex;align-items:center;gap:12px}
+.rt-dot{width:8px;height:8px;background:var(--ok);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.tb-live{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.content{padding:28px}
+.section-panel{display:none}
+.section-panel.on{display:block}
+/* STAT CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:white;border-radius:14px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.sc-icon{font-size:2rem;margin-bottom:10px}
+.sc-val{font-size:2rem;font-weight:800;color:var(--dark);font-family:var(--fd);line-height:1}
+.sc-label{font-size:.78rem;color:var(--muted);margin-top:4px}
+.sc-change{font-size:.75rem;color:var(--ok);margin-top:4px}
+/* TABLE */
+.table-card{background:white;border-radius:14px;box-shadow:0 2px 12px rgba(0,0,0,.06);overflow:hidden;margin-bottom:20px}
+.tc-header{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.tc-header h3{font-size:.95rem;font-weight:700;color:var(--dark)}
+.tc-badge{font-size:.7rem;background:rgba(14,138,135,.1);color:var(--td);padding:4px 10px;border-radius:20px;font-weight:700}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:12px 20px;font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);background:#F8FAFB;border-bottom:1px solid var(--border)}
+td{padding:13px 20px;font-size:.85rem;color:var(--text);border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#F8FAFB}
+.badge{display:inline-block;font-size:.7rem;padding:3px 10px;border-radius:20px;font-weight:700}
+.badge.ok{background:rgba(39,174,96,.12);color:#166534}
+.badge.warn{background:rgba(243,156,18,.12);color:#92400E}
+.badge.err{background:rgba(231,76,60,.12);color:#9B2335}
+.badge.info{background:rgba(14,138,135,.12);color:var(--td)}
+/* DISCOUNT PANEL */
+.dc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-bottom:20px}
+.dc-card{background:white;border-radius:12px;padding:18px;box-shadow:0 2px 10px rgba(0,0,0,.06);border-left:4px solid var(--teal)}
+.dc-code{font-size:1.1rem;font-weight:800;color:var(--td);font-family:monospace;letter-spacing:.5px;margin-bottom:6px}
+.dc-desc{font-size:.8rem;color:var(--muted);margin-bottom:10px}
+.dc-bar-wrap{background:var(--border);border-radius:20px;height:6px;margin-bottom:6px;overflow:hidden}
+.dc-bar{height:100%;background:linear-gradient(90deg,var(--teal),var(--tl));border-radius:20px;transition:width .5s ease}
+.dc-meta{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted)}
+.dc-pct{font-size:1.8rem;font-weight:800;color:var(--teal);text-align:right}
+/* CHARTS area */
+.chart-row{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:20px}
+.chart-card{background:white;border-radius:14px;padding:20px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.chart-card h3{font-size:.9rem;font-weight:700;color:var(--dark);margin-bottom:16px}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:120px}
+.bc-bar{flex:1;background:linear-gradient(to top,var(--teal),var(--tl));border-radius:4px 4px 0 0;position:relative;min-width:24px;transition:height .5s ease}
+.bc-bar::after{content:attr(data-label);position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:.65rem;color:var(--muted);white-space:nowrap}
+.donut-wrap{display:flex;flex-direction:column;gap:8px}
+.donut-row{display:flex;align-items:center;gap:10px}
+.dr-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.dr-label{font-size:.78rem;color:var(--muted);flex:1}
+.dr-val{font-size:.78rem;font-weight:700;color:var(--dark)}
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:.88rem}
+/* FORM ROW */
+.form-row{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.form-row input,.form-row select{flex:1;min-width:150px;border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--fb);font-size:.85rem;outline:none}
+.form-row input:focus,.form-row select:focus{border-color:var(--teal)}
+.btn-sm{padding:9px 16px;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:.82rem;font-family:var(--fb)}
+.btn-teal{background:var(--teal);color:white}
+.btn-ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+@media(max-width:768px){.sb{display:none}.chart-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo"><div class="l1">⊕ MediConnect</div><div class="l2">Admin Dashboard</div></div>
+  <nav class="sb-nav">
+    <div class="sn-item on" onclick="showPanel('overview',this)"><span class="sn-icon">📊</span>Overview</div>
+    <div class="sn-item" onclick="showPanel('users',this)"><span class="sn-icon">👥</span>Users</div>
+    <div class="sn-item" onclick="showPanel('appointments',this)"><span class="sn-icon">📅</span>Appointments</div>
+    <div class="sn-item" onclick="showPanel('discounts',this)"><span class="sn-icon">🎟</span>Discount Codes</div>
+    <div class="sn-item" onclick="showPanel('referrals',this)"><span class="sn-icon">📋</span>Referrals</div>
+    <div class="sn-item" onclick="showPanel('channel',this)"><span class="sn-icon">👨‍⚕️</span>Doctor Channel</div>
+    <div class="sn-item" onclick="window.location.href='index.html'"><span class="sn-icon">🌐</span>View Site</div>
+    <div class="sn-item" onclick="window.location.href='doctor-channel.html'"><span class="sn-icon">💬</span>Open Channel</div>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-user">
+      <div class="su-av">👑</div>
+      <div class="su-info"><strong id="adminName">Admin</strong><span>System Administrator</span></div>
+    </div>
+    <button class="btn-logout" onclick="logout()">← Logout</button>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="tb-title" id="pageTitle">Overview</div>
+    <div class="tb-right">
+      <div class="tb-live"><span class="rt-dot"></span>Live Data</div>
+      <span style="font-size:.78rem;color:var(--muted)" id="lastRefresh">Refreshing...</span>
+    </div>
+  </div>
+  <div class="content">
+
+    <!-- OVERVIEW -->
+    <div class="section-panel on" id="panel-overview">
+      <div class="stat-grid">
+        <div class="stat-card"><div class="sc-icon">👥</div><div class="sc-val" id="st-users">0</div><div class="sc-label">Registered Users</div><div class="sc-change">↑ Active platform</div></div>
+        <div class="stat-card"><div class="sc-icon">📅</div><div class="sc-val" id="st-appts">0</div><div class="sc-label">Total Appointments</div><div class="sc-change">↑ Growing daily</div></div>
+        <div class="stat-card"><div class="sc-icon">📋</div><div class="sc-val" id="st-refs">0</div><div class="sc-label">Doctor Referrals</div><div class="sc-change">↑ Active channel</div></div>
+        <div class="stat-card"><div class="sc-icon">💬</div><div class="sc-val" id="st-posts">0</div><div class="sc-label">Channel Posts</div><div class="sc-change">↑ Collaboration</div></div>
+      </div>
+      <div class="chart-row">
+        <div class="chart-card">
+          <h3>Appointments by Day (Simulated)</h3>
+          <div class="bar-chart" id="barChart"></div>
+          <div style="height:20px"></div>
+        </div>
+        <div class="chart-card">
+          <h3>User Roles</h3>
+          <div class="donut-wrap" id="roleChart"></div>
+        </div>
+      </div>
+      <div class="table-card">
+        <div class="tc-header"><h3>Recent Appointments</h3><span class="tc-badge" id="appt-count-badge">0 total</span></div>
+        <table><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Fee</th><th>Status</th></tr></thead>
+        <tbody id="appt-table"><tr><td colspan="6" class="empty">No appointments yet</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- USERS -->
+    <div class="section-panel" id="panel-users">
+      <div class="table-card">
+        <div class="tc-header"><h3>All Registered Users</h3><span class="tc-badge" id="users-count-badge">0 users</span></div>
+        <table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr></thead>
+        <tbody id="users-table"><tr><td colspan="5" class="empty">No users yet</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="section-panel" id="panel-appointments">
+      <div class="table-card">
+        <div class="tc-header"><h3>All Appointments</h3><span class="tc-badge" id="appts-badge">0</span></div>
+        <table><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Fee</th><th>Discount</th><th>Status</th></tr></thead>
+        <tbody id="all-appts-table"><tr><td colspan="8" class="empty">No appointments yet</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- DISCOUNTS -->
+    <div class="section-panel" id="panel-discounts">
+      <div class="dc-grid" id="dc-grid"></div>
+      <div class="table-card">
+        <div class="tc-header"><h3>Add New Discount Code</h3></div>
+        <div style="padding:20px">
+          <div class="form-row">
+            <input type="text" id="dc-code" placeholder="CODE (e.g. SUMMER25)" style="text-transform:uppercase">
+            <input type="number" id="dc-pct" placeholder="% discount" min="1" max="100">
+            <input type="number" id="dc-max" placeholder="Max uses" min="1">
+            <input type="text" id="dc-desc" placeholder="Description">
+            <button class="btn-sm btn-teal" onclick="addDiscount()">Add Code</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REFERRALS -->
+    <div class="section-panel" id="panel-referrals">
+      <div class="table-card">
+        <div class="tc-header"><h3>All Referrals</h3><span class="tc-badge" id="refs-badge">0</span></div>
+        <table><thead><tr><th>ID</th><th>From Doctor</th><th>To Doctor</th><th>Patient</th><th>Urgency</th><th>Status</th></tr></thead>
+        <tbody id="refs-table"><tr><td colspan="6" class="empty">No referrals yet</td></tr></tbody></table>
+      </div>
+    </div>
+
+    <!-- CHANNEL -->
+    <div class="section-panel" id="panel-channel">
+      <div class="table-card">
+        <div class="tc-header"><h3>Doctor Channel Posts</h3><span class="tc-badge" id="channel-badge">0</span></div>
+        <table><thead><tr><th>Doctor</th><th>Specialty</th><th>Type</th><th>Urgency</th><th>Replies</th><th>Likes</th><th>Posted</th></tr></thead>
+        <tbody id="channel-table"><tr><td colspan="7" class="empty">No posts yet</td></tr></tbody></table>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<script>
+const API = 'http://localhost:5000/api';
+const token = localStorage.getItem('mc_token');
+const user  = JSON.parse(localStorage.getItem('mc_user') || 'null');
+
+// Auth guard
+if (!token || !user || user.role !== 'admin') {
+  alert('Admin access required. Redirecting to login.');
+  window.location.href = 'auth.html';
+}
+if (user) {
+  document.getElementById('adminName').textContent = user.name || 'Admin';
+}
+
+function logout() {
+  localStorage.removeItem('mc_token');
+  localStorage.removeItem('mc_user');
+  window.location.href = 'auth.html';
+}
+
+function showPanel(id, el) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.sn-item').forEach(i => i.classList.remove('on'));
+  document.getElementById(`panel-${id}`)?.classList.add('on');
+  el.classList.add('on');
+  const titles = {overview:'Overview',users:'Users',appointments:'Appointments',
+                  discounts:'Discount Codes',referrals:'Referrals',channel:'Doctor Channel'};
+  document.getElementById('pageTitle').textContent = titles[id] || id;
+  loadData();
+}
+
+async function loadData() {
+  document.getElementById('lastRefresh').textContent = 'Loading...';
+  try {
+    const r = await fetch(`${API}/admin/dashboard`, {headers:{'Authorization':`Bearer ${token}`}});
+    const d = await r.json();
+    if (d.success) {
+      renderDashboard(d.data);
+    } else {
+      loadFallbackData();
+    }
+  } catch(e) { loadFallbackData(); }
+  document.getElementById('lastRefresh').textContent = `Updated ${new Date().toLocaleTimeString()}`;
+}
+
+function loadFallbackData() {
+  renderDashboard({
+    stats:{users:1,appointments:0,referrals:0,channel_posts:3},
+    users:[user],appointments:[],referrals:[],discount_usage:[]
+  });
+}
+
+function renderDashboard(data) {
+  const s = data.stats;
+  document.getElementById('st-users').textContent  = s.users || 0;
+  document.getElementById('st-appts').textContent  = s.appointments || 0;
+  document.getElementById('st-refs').textContent   = s.referrals || 0;
+  document.getElementById('st-posts').textContent  = s.channel_posts || 0;
+
+  // Bar chart (simulated)
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const vals = [3,7,5,12,9,4,8].map(v => v + (s.appointments||0));
+  const maxV = Math.max(...vals);
+  document.getElementById('barChart').innerHTML = vals.map((v,i) =>
+    `<div class="bc-bar" style="height:${Math.round(v/maxV*100)}%" data-label="${days[i]}" title="${v} appointments"></div>`
+  ).join('');
+
+  // Role chart
+  const roles = [{label:'Patients',val:Math.max(0,(s.users||1)-2),color:'#0E8A87'},
+                 {label:'Doctors',val:1,color:'#16C8C5'},{label:'Admins',val:1,color:'#F4845F'}];
+  document.getElementById('roleChart').innerHTML = roles.map(r =>
+    `<div class="donut-row"><div class="dr-dot" style="background:${r.color}"></div><div class="dr-label">${r.label}</div><div class="dr-val">${r.val}</div></div>`
+  ).join('');
+
+  // Appointments table
+  const appts = data.appointments || [];
+  document.getElementById('appt-count-badge').textContent = `${appts.length} total`;
+  document.getElementById('appts-badge').textContent = appts.length;
+  const apptRows = appts.length ? appts.slice(-10).reverse().map(a => `
+    <tr>
+      <td><code style="font-size:.75rem">${a.id}</code></td>
+      <td>${a.patient_name}</td>
+      <td>${a.doctor_name}</td>
+      <td>${a.date}</td>
+      <td>Rs. ${a.final_fee}</td>
+      <td><span class="badge ${a.status==='confirmed'?'ok':a.status==='cancelled'?'err':'info'}">${a.status}</span></td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty">No appointments yet — book one from the main site!</td></tr>';
+  document.getElementById('appt-table').innerHTML = apptRows;
+  document.getElementById('all-appts-table').innerHTML = appts.length ? appts.reverse().map(a => `
+    <tr>
+      <td><code style="font-size:.72rem">${a.id}</code></td>
+      <td>${a.patient_name}<br><small style="color:var(--muted)">${a.patient_phone}</small></td>
+      <td>${a.doctor_name}</td>
+      <td>${a.date}</td><td>${a.time}</td>
+      <td>Rs. ${a.final_fee}</td>
+      <td>${a.discount_code ? `<span class="badge info">${a.discount_code} -${a.discount_pct}%</span>` : '—'}</td>
+      <td><span class="badge ${a.status==='confirmed'?'ok':a.status==='cancelled'?'err':'info'}">${a.status}</span></td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty">No appointments yet</td></tr>';
+
+  // Users table
+  const users = data.users || [];
+  document.getElementById('users-count-badge').textContent = `${users.length} users`;
+  document.getElementById('users-table').innerHTML = users.length ? users.map(u => `
+    <tr>
+      <td><strong>${u.name}</strong></td>
+      <td>${u.email}</td>
+      <td>${u.phone || '—'}</td>
+      <td><span class="badge ${u.role==='admin'?'err':u.role==='doctor'?'info':'ok'}">${u.role}</span></td>
+      <td style="font-size:.75rem">${(u.created_at||'').slice(0,10)}</td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty">No users yet</td></tr>';
+
+  // Referrals
+  const refs = data.referrals || [];
+  document.getElementById('refs-badge').textContent = refs.length;
+  document.getElementById('refs-table').innerHTML = refs.length ? refs.map(r => `
+    <tr>
+      <td><code style="font-size:.72rem">${r.id}</code></td>
+      <td>${r.from_doctor}<br><small style="color:var(--muted)">${r.from_specialty}</small></td>
+      <td>${r.to_doctor}<br><small style="color:var(--muted)">${r.to_specialty}</small></td>
+      <td>${r.patient_name} (Age ${r.patient_age||'?'})</td>
+      <td><span class="badge ${r.urgency==='urgent'?'warn':r.urgency==='emergency'?'err':'ok'}">${r.urgency}</span></td>
+      <td><span class="badge ${r.status==='accepted'?'ok':r.status==='declined'?'err':'info'}">${r.status}</span></td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty">No referrals yet</td></tr>';
+
+  // Discounts
+  renderDiscounts(data.discount_usage || []);
+}
+
+function renderDiscounts(usage) {
+  const grid = document.getElementById('dc-grid');
+  if (!grid) return;
+  // Fetch live discount data
+  fetch(`${API}/discounts`).then(r=>r.json()).then(d => {
+    const discounts = d.data?.discounts || [];
+    grid.innerHTML = discounts.length ? discounts.map(dc => {
+      const maxU = dc.remaining + (dc.remaining < 1000 ? 0 : 0); // estimate
+      const pct = Math.min(100, Math.round((1000 - dc.remaining) / 10));
+      return `<div class="dc-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div>
+            <div class="dc-code">${dc.code}</div>
+            <div class="dc-desc">${dc.description}</div>
+          </div>
+          <div class="dc-pct">${dc.percent}%</div>
+        </div>
+        <div class="dc-bar-wrap"><div class="dc-bar" style="width:${pct}%"></div></div>
+        <div class="dc-meta"><span>${dc.remaining} uses remaining</span><span>${dc.percent}% off</span></div>
+      </div>`;
+    }).join('') : '<p class="empty">No active discount codes</p>';
+  }).catch(() => {
+    grid.innerHTML = ['WELCOME20:20','HEALTH30:30','FIRST50:50','NEWYEAR15:15','DOCTOR10:10'].map(s => {
+      const [code,pct] = s.split(':');
+      return `<div class="dc-card"><div style="display:flex;justify-content:space-between"><div><div class="dc-code">${code}</div><div class="dc-desc">Active discount code</div></div><div class="dc-pct">${pct}%</div></div></div>`;
+    }).join('');
+  });
+}
+
+async function addDiscount() {
+  const code = document.getElementById('dc-code')?.value.trim().toUpperCase();
+  const pct  = parseInt(document.getElementById('dc-pct')?.value);
+  const max  = parseInt(document.getElementById('dc-max')?.value);
+  const desc = document.getElementById('dc-desc')?.value.trim();
+  if (!code||!pct||!max) { alert('Please fill code, percent, and max uses'); return; }
+  alert(`Discount code "${code}" (${pct}% off, ${max} uses) would be added in production.\nThis requires a POST /api/admin/discounts endpoint.`);
+}
+
+// Channel
+async function loadChannel() {
+  try {
+    const r = await fetch(`${API}/doctor-channel/messages`);
+    const d = await r.json();
+    const posts = d.data?.messages || [];
+    document.getElementById('channel-badge').textContent = posts.length;
+    document.getElementById('channel-table').innerHTML = posts.length ? posts.map(p => `
+      <tr>
+        <td><strong>${p.doctor_name}</strong></td>
+        <td>${p.doctor_specialty}</td>
+        <td><span class="badge info">${p.type}</span></td>
+        <td><span class="badge ${p.urgency==='urgent'?'warn':p.urgency==='critical'?'err':'ok'}">${p.urgency}</span></td>
+        <td>${(p.replies||[]).length}</td>
+        <td>${(p.likes||[]).length}</td>
+        <td style="font-size:.75rem">${(p.time_display||'').slice(0,20)}</td>
+      </tr>`).join('') : '<tr><td colspan="7" class="empty">No channel posts yet</td></tr>';
+  } catch(e) {}
+}
+
+// Init
+loadData();
+setInterval(loadData, 30000);
+</script>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediConnect — Healthcare at Your Fingertips</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <span class="logo-icon">⊕</span>
+      <span class="logo-text">MediConnect</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#find-doctor">Find Doctor</a></li>
+      <li><a href="#specialties">Specialties</a></li>
+      <li><a href="#hospitals">Hospitals</a></li>
+      <li><a href="#packages">Packages</a></li>
+      <li><a href="#chat-section">Messages</a></li>
+      <li><a href="doctor-channel.html" id="channelNavLink" style="display:none;color:var(--teal);font-weight:700">👨‍⚕️ Doctor Channel</a></li>
+    </ul>
+    <div class="nav-actions" id="navActions">
+      <button class="btn-ghost" onclick="window.location.href='auth.html'">Login</button>
+      <button class="btn-primary" onclick="window.location.href='auth.html'">Get Started</button>
+    </div>
+    <button class="hamburger" onclick="toggleMobileNav()">☰</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg">
+    <div class="blob blob1"></div>
+    <div class="blob blob2"></div>
+    <div class="blob blob3"></div>
+    <div class="grid-overlay"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">🏥 Nepal's #1 Healthcare Platform</div>
+    <h1 class="hero-title">Your Health,<br><em>Our Priority</em></h1>
+    <p class="hero-sub">Connect with 200+ certified doctors instantly. Book appointments, video consult, get prescriptions — all from the comfort of your home.</p>
+    <div class="hero-cta">
+      <button class="btn-hero" onclick="scrollToSection('find-doctor')">Find a Doctor</button>
+      <button class="btn-hero-outline" onclick="openModal('consultModal')">Free Consultation</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><strong>200+</strong><span>Doctors</span></div>
+      <div class="stat"><strong>15+</strong><span>Specialties</span></div>
+      <div class="stat"><strong>50K+</strong><span>Happy Patients</span></div>
+      <div class="stat"><strong>24/7</strong><span>Available</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="doctor-card-float">
+      <div class="doc-avatar">👨‍⚕️</div>
+      <div class="doc-info"><strong>Dr. Rajesh Sharma</strong><span>Cardiologist · 4.9 ★</span></div>
+      <span class="online-dot"></span>
+    </div>
+    <div class="video-call-preview">
+      <div class="vc-header"><span>🎥 Live Consultation</span><span class="rec-dot">● REC</span></div>
+      <div class="vc-body"><div class="vc-doc">👩‍⚕️</div><div class="vc-patient">🧑</div></div>
+      <div class="vc-controls"><button>🎤</button><button>📷</button><button class="end-call">📞</button></div>
+    </div>
+    <div class="prescription-float">
+      <div>📋 Digital Prescription</div>
+      <div class="rx-line"></div><div class="rx-line short"></div>
+      <div class="rx-stamp">✓ Verified</div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES STRIP -->
+<section class="services-strip">
+  <div class="service-item" onclick="openModal('consultModal')"><span class="si-icon">💬</span><div><strong>Free Instant Consultation</strong><p>Talk to a doctor now</p></div></div>
+  <div class="service-item" onclick="scrollToSection('find-doctor')"><span class="si-icon">🎥</span><div><strong>Video Consultation</strong><p>HD video with specialists</p></div></div>
+  <div class="service-item" onclick="scrollToSection('hospitals')"><span class="si-icon">🏥</span><div><strong>Hospital Appointments</strong><p>Top hospitals in Nepal</p></div></div>
+  <div class="service-item" onclick="openModal('labModal')"><span class="si-icon">🧪</span><div><strong>Book Lab Tests</strong><p>Home sample collection</p></div></div>
+  <div class="service-item" onclick="scrollToSection('packages')"><span class="si-icon">📦</span><div><strong>Health Packages</strong><p>Full body checkups</p></div></div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works">
+  <div class="section-label">Simple Process</div>
+  <h2>How MediConnect Works</h2>
+  <div class="steps-container">
+    <div class="step" data-step="1"><div class="step-icon">🔍</div><h3>Find a Doctor</h3><p>Search by specialty, name, or symptom. Filter by availability and location.</p></div>
+    <div class="step-arrow">→</div>
+    <div class="step" data-step="2"><div class="step-icon">📅</div><h3>Book Appointment</h3><p>Choose your preferred time slot and fill in your contact details.</p></div>
+    <div class="step-arrow">→</div>
+    <div class="step" data-step="3"><div class="step-icon">💳</div><h3>Secure Payment</h3><p>Pay via eSewa, Khalti, IME Pay, or Connect IPS safely.</p></div>
+    <div class="step-arrow">→</div>
+    <div class="step" data-step="4"><div class="step-icon">🎥</div><h3>Video Consult</h3><p>Join your consultation at scheduled time from any device.</p></div>
+    <div class="step-arrow">→</div>
+    <div class="step" data-step="5"><div class="step-icon">📋</div><h3>Get Prescription</h3><p>Receive digital prescription and 7-day free follow-up.</p></div>
+  </div>
+</section>
+
+<!-- FIND DOCTOR -->
+<section class="find-doctor-section" id="find-doctor">
+  <div class="section-header">
+    <div class="section-label">Our Specialists</div>
+    <h2>Find the Right Doctor</h2>
+    <p>200+ experienced practitioners ready to help you</p>
+  </div>
+  <div class="search-bar">
+    <input type="text" id="doctorSearch" placeholder="Search by name, specialty, or symptom..." oninput="filterDoctors()">
+    <select id="specialtyFilter" onchange="filterDoctors()">
+      <option value="">All Specialties</option>
+      <option>Cardiologist</option><option>Dermatologist</option><option>Neurologist</option>
+      <option>Orthopedist</option><option>Gynecologist</option><option>Pediatrician</option>
+      <option>Psychiatrist</option><option>Ophthalmologist</option>
+    </select>
+    <select id="availFilter" onchange="filterDoctors()">
+      <option value="">Any Availability</option>
+      <option value="online">Available Now</option>
+    </select>
+    <button class="btn-search" onclick="filterDoctors()">🔍 Search</button>
+  </div>
+  <div class="doctors-grid" id="doctorsGrid"></div>
+  <button class="btn-load-more" onclick="loadMoreDoctors()">Load More Doctors</button>
+</section>
+
+<!-- SPECIALTIES -->
+<section class="specialties-section" id="specialties">
+  <div class="section-header"><div class="section-label">Areas of Care</div><h2>15+ Medical Specialties</h2></div>
+  <div class="specialties-grid">
+    <div class="specialty-card" onclick="filterBySpecialty('Cardiologist')"><span>❤️</span><p>Cardiology</p></div>
+    <div class="specialty-card" onclick="filterBySpecialty('Dermatologist')"><span>🧴</span><p>Dermatology</p></div>
+    <div class="specialty-card" onclick="filterBySpecialty('Neurologist')"><span>🧠</span><p>Neurology</p></div>
+    <div class="specialty-card" onclick="filterBySpecialty('Orthopedist')"><span>🦴</span><p>Orthopedics</p></div>
+    <div class="specialty-card" onclick="filterBySpecialty('Gynecologist')"><span>🌸</span><p>Gynecology</p></div>
+    <div class="specialty-card" onclick="filterBySpecialty('Pediatrician')"><span>👶</span><p>Pediatrics</p></div>
+    <div class="specialty-card" onclick="filterBySpecialty('Psychiatrist')"><span>🧘</span><p>Psychiatry</p></div>
+    <div class="specialty-card" onclick="filterBySpecialty('Ophthalmologist')"><span>👁️</span><p>Ophthalmology</p></div>
+    <div class="specialty-card"><span>🦷</span><p>Dentistry</p></div>
+    <div class="specialty-card"><span>🩺</span><p>General Medicine</p></div>
+    <div class="specialty-card"><span>🫁</span><p>Pulmonology</p></div>
+    <div class="specialty-card"><span>🩻</span><p>Radiology</p></div>
+  </div>
+</section>
+
+<!-- HOSPITALS -->
+<section class="hospitals-section" id="hospitals">
+  <div class="section-header"><div class="section-label">Partner Hospitals</div><h2>Book Hospital Appointments</h2><p>Top hospitals across Nepal — one click away</p></div>
+  <div class="hospitals-grid" id="hospitalsGrid"></div>
+</section>
+
+<!-- HEALTH PACKAGES -->
+<section class="packages-section" id="packages">
+  <div class="section-header"><div class="section-label">Value Packages</div><h2>Health Checkup Packages</h2></div>
+  <div class="packages-grid">
+    <div class="package-card basic">
+      <div class="pkg-badge">Most Popular</div>
+      <h3>Basic Wellness</h3>
+      <div class="pkg-price">Rs. 1,499<span>/year</span></div>
+      <ul><li>✓ Complete Blood Count</li><li>✓ Urine Analysis</li><li>✓ Blood Sugar Test</li><li>✓ Blood Pressure Check</li><li>✓ Doctor Consultation</li></ul>
+      <button class="btn-pkg" onclick="openBooking(1)">Book Now</button>
+    </div>
+    <div class="package-card pro">
+      <div class="pkg-badge">Best Value</div>
+      <h3>Comprehensive Care</h3>
+      <div class="pkg-price">Rs. 3,999<span>/year</span></div>
+      <ul><li>✓ Everything in Basic</li><li>✓ Lipid Profile</li><li>✓ Thyroid Function Test</li><li>✓ Liver &amp; Kidney Function</li><li>✓ ECG &amp; Chest X-Ray</li><li>✓ Unlimited Consultations</li></ul>
+      <button class="btn-pkg featured" onclick="openBooking(2)">Book Now</button>
+    </div>
+    <div class="package-card premium">
+      <div class="pkg-badge">Premium</div>
+      <h3>Executive Health</h3>
+      <div class="pkg-price">Rs. 7,999<span>/year</span></div>
+      <ul><li>✓ Everything in Comprehensive</li><li>✓ Full Body MRI</li><li>✓ Cardiac Stress Test</li><li>✓ Cancer Marker Tests</li><li>✓ Ophthalmology Check</li><li>✓ Priority Appointments</li><li>✓ Dedicated Care Manager</li></ul>
+      <button class="btn-pkg" onclick="openBooking(3)">Book Now</button>
+    </div>
+  </div>
+</section>
+
+<!-- CHAT / MESSAGING -->
+<section class="chat-section" id="chat-section">
+  <div class="section-header">
+    <div class="section-label">Communication Channel</div>
+    <h2>Direct Doctor-Patient Messaging</h2>
+    <p>Secure, encrypted real-time communication</p>
+  </div>
+  <div class="chat-app">
+    <div class="chat-sidebar">
+      <div class="chat-search"><input type="text" placeholder="Search conversations..." id="chatSearch" oninput="filterChats()"></div>
+      <div class="chat-list" id="chatList"></div>
+    </div>
+    <div class="chat-main">
+      <div class="chat-header" id="chatHeader">
+        <div class="ch-avatar">👨‍⚕️</div>
+        <div><strong id="chatDoctorName">Dr. Rajesh Sharma</strong><span class="online-status">● Online</span></div>
+        <div class="chat-actions-header">
+          <button onclick="startVideoCall()" title="Video Call">🎥</button>
+          <button onclick="openBooking(1)" title="Book Appointment">📅</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="chat-input-area">
+        <button class="attach-btn" onclick="document.getElementById('fileUpload').click()">📎</button>
+        <input type="file" id="fileUpload" hidden onchange="handleFileUpload(event)">
+        <input type="text" id="messageInput" placeholder="Type your message..." onkeypress="handleEnter(event)">
+        <button class="send-btn" onclick="sendMessage()">Send ➤</button>
+      </div>
+    </div>
+  </div>
+  <!-- Go to full chat page -->
+  <div class="chat-section-goto">
+    <a href="chat.html" class="btn-goto-chat">
+      💬 Open Full Conversations
+      <span class="bgt-badge">NEW</span>
+    </a>
+  </div>
+</section>
+
+<!-- BENEFITS -->
+<section class="benefits-section">
+  <div class="section-header"><div class="section-label">Why Choose Us</div><h2>Benefits of MediConnect</h2></div>
+  <div class="benefits-grid">
+    <div class="benefit-card"><div class="benefit-icon">🌙</div><h3>24/7 Availability</h3><p>Connect with doctors any time of day or night. Healthcare that never sleeps.</p></div>
+    <div class="benefit-card"><div class="benefit-icon">🔒</div><h3>100% Secure</h3><p>End-to-end encrypted consultations. Your health data stays completely private.</p></div>
+    <div class="benefit-card"><div class="benefit-icon">⚡</div><h3>Under 2 Minutes</h3><p>Start an instant consultation within 2 minutes. No long waiting rooms.</p></div>
+    <div class="benefit-card"><div class="benefit-icon">📱</div><h3>Any Device</h3><p>Access from your phone, tablet, or computer. Healthcare wherever you are.</p></div>
+    <div class="benefit-card"><div class="benefit-icon">🔄</div><h3>Free Follow-up</h3><p>7-day free follow-up after every consultation for further clarifications.</p></div>
+    <div class="benefit-card"><div class="benefit-icon">📋</div><h3>Digital Prescription</h3><p>Verified digital prescriptions delivered instantly. No physical travel needed.</p></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials-section">
+  <div class="section-header"><div class="section-label">Patient Stories</div><h2>What Our Patients Say</h2></div>
+  <div class="testimonials-track" id="testimonialTrack">
+    <div class="testimonial-card"><div class="stars">★★★★★</div><p>"MediConnect saved me hours of waiting. Got my prescription in 15 minutes from Dr. Sharma. Incredible service!"</p><div class="testimonial-author"><div class="ta-avatar">👩</div><div><strong>Sita Thapa</strong><span>Kathmandu</span></div></div></div>
+    <div class="testimonial-card"><div class="stars">★★★★★</div><p>"My child had fever at midnight. The pediatrician was available instantly. This platform is a true lifesaver!"</p><div class="testimonial-author"><div class="ta-avatar">👨</div><div><strong>Ram Bahadur</strong><span>Pokhara</span></div></div></div>
+    <div class="testimonial-card"><div class="stars">★★★★★</div><p>"Video quality was perfect. Dr. Gurung diagnosed my condition and the digital prescription worked at my local pharmacy."</p><div class="testimonial-author"><div class="ta-avatar">👩</div><div><strong>Maya Gurung</strong><span>Biratnagar</span></div></div></div>
+    <div class="testimonial-card"><div class="stars">★★★★☆</div><p>"The health package was worth every paisa. Thorough checkup and the doctor took time to explain every result."</p><div class="testimonial-author"><div class="ta-avatar">👨</div><div><strong>Bikash Shrestha</strong><span>Lalitpur</span></div></div></div>
+  </div>
+  <div class="testimonial-dots" id="testDots"></div>
+</section>
+
+<!-- DOCTOR CHANNEL BANNER -->
+<section style="background:linear-gradient(135deg,#0A1628,#0D3B54,#0E8A87);padding:60px 24px;text-align:center">
+  <div style="max-width:700px;margin:0 auto">
+    <div style="font-size:3rem;margin-bottom:16px">👨‍⚕️</div>
+    <h2 style="font-family:'Playfair Display',serif;font-size:2.2rem;color:white;margin-bottom:12px">Doctor Community Channel</h2>
+    <p style="color:rgba(255,255,255,.7);font-size:1rem;line-height:1.7;margin-bottom:28px;max-width:500px;margin-left:auto;margin-right:auto">A private, secure space for doctors to collaborate, share cases, send referrals, and support each other — in real time.</p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:28px">
+      <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:14px 20px;min-width:120px;text-align:center"><div style="font-size:1.5rem">💬</div><div style="color:rgba(255,255,255,.8);font-size:.85rem;margin-top:6px">Discussions</div></div>
+      <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:14px 20px;min-width:120px;text-align:center"><div style="font-size:1.5rem">📋</div><div style="color:rgba(255,255,255,.8);font-size:.85rem;margin-top:6px">Referrals</div></div>
+      <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:14px 20px;min-width:120px;text-align:center"><div style="font-size:1.5rem">🩺</div><div style="color:rgba(255,255,255,.8);font-size:.85rem;margin-top:6px">Case Studies</div></div>
+      <div style="background:rgba(255,255,255,.08);border-radius:12px;padding:14px 20px;min-width:120px;text-align:center"><div style="font-size:1.5rem">📡</div><div style="color:rgba(255,255,255,.8);font-size:.85rem;margin-top:6px">Real-time</div></div>
+    </div>
+    <button onclick="goChannel()" style="background:#16C8C5;color:white;border:none;padding:14px 36px;border-radius:10px;font-weight:700;font-size:1rem;cursor:pointer">Enter Doctor Channel →</button>
+  </div>
+</section>
+
+<!-- CTA SECTION -->
+<section class="cta-section">
+  <div class="cta-content">
+    <h2>Ready to Transform Your Healthcare Experience?</h2>
+    <p>Join 50,000+ patients already using MediConnect</p>
+    <div class="cta-buttons">
+      <button class="btn-cta-main" onclick="window.location.href='auth.html'">Sign Up Free</button>
+      <button class="btn-cta-outline" onclick="openModal('doctorModal')">Join as a Doctor</button>
+    </div>
+    <div class="cta-apps">
+      <button class="app-btn">📱 Download App</button>
+      <button class="app-btn">🍎 App Store</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="footer-logo">⊕ MediConnect</div>
+      <p>Nepal's most trusted digital healthcare platform. Connecting patients with certified doctors, 24/7.</p>
+    </div>
+    <div class="footer-links">
+      <div class="fl-col"><h4>Services</h4><a href="#">Find Doctors</a><a href="#">Video Consult</a><a href="#">Lab Tests</a><a href="#">Health Packages</a></div>
+      <div class="fl-col"><h4>For Doctors</h4><a href="#" onclick="openModal('doctorModal');return false">Join as Doctor</a><a href="doctor-channel.html">Doctor Channel</a><a href="chat.html">Patient Chat</a></div>
+      <div class="fl-col"><h4>Company</h4><a href="#">About Us</a><a href="#">Careers</a><a href="#">Privacy Policy</a><a href="#">Terms of Service</a></div>
+      <div class="fl-col"><h4>Contact</h4><a href="#">info@mediconnect.com.np</a><a href="#">+977-1-4567890</a><a href="#">Kathmandu, Nepal</a></div>
+    </div>
+  </div>
+  <div class="footer-bottom"><p>© 2024 MediConnect Nepal. All rights reserved. Built with ❤️ for Nepal's healthcare ecosystem.</p></div>
+</footer>
+
+<!-- ═══ MODALS ═══ -->
+
+<!-- BOOKING MODAL -->
+<div class="modal-overlay" id="bookingModal" onclick="closeModalOutside(event,'bookingModal')">
+  <div class="modal large-modal">
+    <button class="modal-close" onclick="closeModal('bookingModal')">×</button>
+    <h2>Book Appointment</h2>
+    <p class="modal-sub" id="bookingDocName">Select a doctor to book</p>
+    <div class="booking-steps">
+      <div class="booking-step active" id="bstep1">
+        <h3>1. Select Date &amp; Time</h3>
+        <div class="date-grid" id="dateGrid"></div>
+        <div class="time-slots" id="timeSlots"></div>
+      </div>
+      <div class="booking-step" id="bstep2">
+        <h3>2. Your Information</h3>
+        <div class="form-group"><label>Full Name *</label><input type="text" id="b_name" placeholder="Your full name"></div>
+        <div class="form-group"><label>Age</label><input type="number" id="b_age" placeholder="Your age" min="1" max="120"></div>
+        <div class="form-group"><label>Phone *</label><input type="tel" id="b_phone" placeholder="+977-98XXXXXXXX"></div>
+        <div class="form-group"><label>Email (for confirmation)</label><input type="email" id="b_email" placeholder="your@email.com"></div>
+        <div class="form-group"><label>Symptoms / Reason *</label><textarea id="b_reason" placeholder="Describe your symptoms..." rows="3" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--font-body);font-size:.9rem;outline:none;resize:vertical"></textarea></div>
+      </div>
+      <div class="booking-step" id="bstep3">
+        <h3>3. Payment</h3>
+        <div class="form-group" style="margin-bottom:16px">
+          <label style="font-size:.85rem;font-weight:600;display:block;margin-bottom:6px">Discount Code <small style="color:var(--muted);font-weight:400">(Try: WELCOME20 · HEALTH30 · FIRST50)</small></label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="discountCodeInput" placeholder="Enter code e.g. WELCOME20" style="flex:1;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:.9rem;outline:none;text-transform:uppercase;font-family:var(--font-body)">
+            <button onclick="applyDiscount()" style="background:var(--teal);color:white;border:none;border-radius:8px;padding:10px 18px;cursor:pointer;font-weight:700;font-size:.88rem;white-space:nowrap">Apply</button>
+          </div>
+          <div id="discountMsg" style="font-size:.82rem;margin-top:6px;display:none;padding:6px 10px;border-radius:6px"></div>
+        </div>
+        <div class="payment-methods">
+          <div class="pay-method" onclick="selectPayment(this)" data-method="esewa">🟢 eSewa</div>
+          <div class="pay-method" onclick="selectPayment(this)" data-method="khalti">💜 Khalti</div>
+          <div class="pay-method" onclick="selectPayment(this)" data-method="imepay">🔵 IME Pay</div>
+          <div class="pay-method" onclick="selectPayment(this)" data-method="connectips">🟠 Connect IPS</div>
+        </div>
+        <div class="booking-summary">
+          <div class="bs-row"><span>Consultation Fee</span><span id="bs_fee">Rs. —</span></div>
+          <div class="bs-row" id="bs_disc_row" style="display:none;color:#0E8A87"><span id="bs_disc_label">Discount</span><span id="bs_disc_val">-Rs. 0</span></div>
+          <div class="bs-row"><span>Platform Fee</span><span>Rs. 50</span></div>
+          <div class="bs-row total"><span>Total</span><span id="bs_total">Rs. —</span></div>
+        </div>
+      </div>
+      <div class="booking-step" id="bstep4">
+        <div class="booking-success">
+          <div class="success-icon">✅</div>
+          <h3>Appointment Confirmed!</h3>
+          <p>Your appointment has been booked successfully. You will receive a confirmation SMS and email.</p>
+          <div class="appt-id">Appointment ID: <strong id="apptId">#MC-2024-XXXXX</strong></div>
+          <p style="font-size:.82rem;color:var(--muted);margin-top:12px" id="bookingDetails"></p>
+        </div>
+      </div>
+    </div>
+    <div class="booking-nav">
+      <button class="btn-ghost" id="prevBtn" onclick="bookingPrev()" style="display:none">← Back</button>
+      <button class="btn-primary" id="nextBtn" onclick="bookingNext()">Continue →</button>
+    </div>
+  </div>
+</div>
+
+<!-- CONSULT MODAL -->
+<div class="modal-overlay" id="consultModal" onclick="closeModalOutside(event,'consultModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('consultModal')">×</button>
+    <h2>🆓 Free Instant Consultation</h2>
+    <p class="modal-sub">Connect with an available doctor in under 2 minutes</p>
+    <div class="form-group"><label>Your Name</label><input type="text" id="c_name" placeholder="Your full name"></div>
+    <div class="form-group"><label>Age</label><input type="number" id="c_age" placeholder="Your age"></div>
+    <div class="form-group"><label>Chief Complaint</label><textarea id="c_symptoms" placeholder="Describe your main concern..." style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--font-body);resize:vertical;min-height:70px;outline:none"></textarea></div>
+    <div class="form-group"><label>Specialty Needed</label>
+      <select id="c_specialty" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--font-body);outline:none">
+        <option>General Medicine</option><option>Cardiologist</option><option>Dermatologist</option>
+        <option>Neurologist</option><option>Gynecologist</option><option>Pediatrician</option>
+      </select>
+    </div>
+    <button class="btn-modal-primary" onclick="startInstantConsult()">🚀 Start Free Consultation</button>
+  </div>
+</div>
+
+<!-- DOCTOR JOIN MODAL -->
+<div class="modal-overlay" id="doctorModal" onclick="closeModalOutside(event,'doctorModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('doctorModal')">×</button>
+    <h2>Join as a Doctor</h2>
+    <p class="modal-sub">Expand your practice and reach thousands of patients</p>
+    <div class="form-group"><label>Full Name</label><input type="text" id="dr_name" placeholder="Dr. Full Name"></div>
+    <div class="form-group"><label>NMC Registration Number</label><input type="text" id="dr_nmc" placeholder="NMC-XXXXX"></div>
+    <div class="form-group"><label>Specialty</label>
+      <select id="dr_specialty" style="width:100%;border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--font-body);outline:none">
+        <option>Cardiologist</option><option>Dermatologist</option><option>Neurologist</option>
+        <option>Pediatrician</option><option>General Practitioner</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Hospital/Clinic</label><input type="text" id="dr_hospital" placeholder="Current hospital or clinic"></div>
+    <div class="form-group"><label>Phone</label><input type="tel" id="dr_phone" placeholder="+977-98XXXXXXXX"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="dr_email" placeholder="doctor@email.com"></div>
+    <button class="btn-modal-primary" onclick="handleDoctorJoin()">Submit Application</button>
+  </div>
+</div>
+
+<!-- LAB MODAL -->
+<div class="modal-overlay" id="labModal" onclick="closeModalOutside(event,'labModal')">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('labModal')">×</button>
+    <h2>Book Lab Tests</h2>
+    <p class="modal-sub">Home sample collection available</p>
+    <div class="lab-tests-list">
+      <label class="lab-test-item"><input type="checkbox" value="1"><span>Complete Blood Count (CBC) — Rs. 450</span></label>
+      <label class="lab-test-item"><input type="checkbox" value="2"><span>Blood Sugar (Fasting) — Rs. 200</span></label>
+      <label class="lab-test-item"><input type="checkbox" value="3"><span>Lipid Profile — Rs. 700</span></label>
+      <label class="lab-test-item"><input type="checkbox" value="4"><span>Thyroid Function Test — Rs. 900</span></label>
+      <label class="lab-test-item"><input type="checkbox" value="5"><span>Liver Function Test — Rs. 800</span></label>
+      <label class="lab-test-item"><input type="checkbox" value="6"><span>Kidney Function Test — Rs. 750</span></label>
+      <label class="lab-test-item"><input type="checkbox" value="7"><span>Urine Routine — Rs. 150</span></label>
+    </div>
+    <div class="form-group"><label>Your Name</label><input type="text" id="lab_name" placeholder="Your full name"></div>
+    <div class="form-group"><label>Phone</label><input type="tel" id="lab_phone" placeholder="+977-98XXXXXXXX"></div>
+    <div class="form-group"><label>Collection Date</label><input type="date" id="lab_date"></div>
+    <div class="form-group"><label>Address for Home Collection</label><input type="text" id="lab_addr" placeholder="Your home address"></div>
+    <button class="btn-modal-primary" onclick="bookLabTests()">Book Tests</button>
+  </div>
+</div>
+
+<!-- DOCTOR PROFILE MODAL -->
+<div class="modal-overlay" id="doctorProfileModal" onclick="closeModalOutside(event,'doctorProfileModal')">
+  <div class="modal large-modal" id="doctorProfileContent"></div>
+</div>
+
+<!-- VIDEO CALL MODAL -->
+<div class="modal-overlay" id="videoCallModal" onclick="closeModalOutside(event,'videoCallModal')">
+  <div class="modal video-modal">
+    <div class="vc-full">
+      <div class="vc-remote">👨‍⚕️ <span id="vcDocName">Dr. Rajesh Sharma</span></div>
+      <div class="vc-local">🧑</div>
+      <div class="vc-controls-full">
+        <button class="vc-btn" onclick="toggleMic(this)">🎤 Mute</button>
+        <button class="vc-btn" onclick="toggleCamera(this)">📷 Camera</button>
+        <button class="vc-btn danger" onclick="closeModal('videoCallModal')">📞 End Call</button>
+        <button class="vc-btn" onclick="toggleChat()">💬 Chat</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══ SCRIPTS ═══ -->
+<script src="app.js"></script>
+<script>
+// ══════════════════════════════════════════════════════
+// AUTH STATE — runs on every page load
+// ══════════════════════════════════════════════════════
+(function initAuth() {
+  const token = localStorage.getItem('mc_token');
+  const user  = JSON.parse(localStorage.getItem('mc_user') || 'null');
+  const nav   = document.getElementById('navActions');
+  if (!nav) return;
+
+  if (token && user) {
+    const firstName = (user.name || 'User').split(' ')[0];
+    const isDoctor  = user.role === 'doctor';
+    const isAdmin   = user.role === 'admin';
+    const isPatient = user.role === 'patient';
+
+    // Role-specific chat button
+    let chatBtn = '';
+    if (isDoctor) {
+      chatBtn = `<a href="chat.html" class="nav-chat-btn nav-chat-btn--doctor">
+        <span class="nav-chat-icon">💬</span> Patient Chat
+        <span class="nav-chat-pulse"></span>
+      </a>`;
+    } else if (isPatient) {
+      chatBtn = `<a href="chat.html" class="nav-chat-btn nav-chat-btn--patient">
+        <span class="nav-chat-icon">💬</span> My Doctors
+        <span class="nav-chat-pulse"></span>
+      </a>`;
+    }
+
+    const adminBtn = isAdmin
+      ? `<a href="admin.html" class="nav-admin-btn">👑 Admin</a>` : '';
+
+    nav.innerHTML = `
+      <div class="nav-user-pill">
+        <div class="nav-user-avatar">${firstName[0].toUpperCase()}</div>
+        <span class="nav-user-name">👋 ${firstName}</span>
+        <span class="nav-user-role">${isDoctor ? '👨‍⚕️ Doctor' : isAdmin ? '👑 Admin' : '🧑 Patient'}</span>
+      </div>
+      ${chatBtn}
+      ${adminBtn}
+      <button class="btn-ghost nav-logout-btn" onclick="doLogout()">Logout</button>`;
+
+    // Show Doctor Channel link for doctors / admin
+    if (isDoctor || isAdmin) {
+      const cl = document.getElementById('channelNavLink');
+      if (cl) cl.style.display = '';
+    }
+
+    // Update bottom CTA buttons
+    document.querySelectorAll('.btn-cta-main').forEach(b => {
+      b.textContent = isDoctor ? '💬 Patient Chat' : '💬 Chat with Doctors';
+      b.onclick = () => goTo('chat.html');
+    });
+
+    // Inject role-specific chat banner above the messaging section
+    injectChatBanner(user);
+  }
+})();
+
+// ── Prominent chat CTA banner injected for logged-in users ──
+function injectChatBanner(user) {
+  const target = document.getElementById('chat-section');
+  if (!target) return;
+  const isDoctor = user.role === 'doctor';
+  const banner   = document.createElement('div');
+  banner.className = 'chat-cta-banner';
+  banner.innerHTML = `
+    <div class="ccb-inner">
+      <div class="ccb-left">
+        <div class="ccb-icon">${isDoctor ? '🩺' : '💊'}</div>
+        <div>
+          <div class="ccb-title">${isDoctor ? 'Your Patient Conversations' : 'Talk to Your Doctor'}</div>
+          <div class="ccb-sub">${isDoctor
+            ? 'Manage patient chats, share reports, make audio &amp; video calls — all in one place.'
+            : 'Send messages, share medical images, record voice notes and video call your doctor instantly.'
+          }</div>
+          <div class="ccb-features">
+            <span>💬 Text</span><span>🖼️ Images</span><span>🎙️ Voice</span><span>📞 Audio Call</span><span>📹 Video Call</span>
+          </div>
+        </div>
+      </div>
+      <a href="chat.html" class="ccb-btn">Open Conversations →</a>
+    </div>`;
+  target.parentNode.insertBefore(banner, target);
+}
+
+// ── Safe navigate helper (won't trigger logout) ──
+function goTo(url) {
+  _navigating = true;
+  window.location.href = url;
+}
+
+// ── Manual logout ──
+function doLogout() {
+  const token = localStorage.getItem('mc_token');
+  if (token) {
+    fetch('http://localhost:5000/api/auth/logout', {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}` }
+    }).catch(() => {});
+  }
+  localStorage.removeItem('mc_token');
+  localStorage.removeItem('mc_user');
+  window.location.reload();
+}
+
+// ── AUTO LOGOUT only when tab/browser is actually closed (not on navigation) ──
+// Track whether user is navigating away via a link/button click
+let _navigating = false;
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]');
+  if (a && !a.target) _navigating = true;
+});
+document.addEventListener('submit', () => { _navigating = true; });
+
+window.addEventListener('beforeunload', function () {
+  if (_navigating) return; // user clicked a link — do NOT logout
+  const token = localStorage.getItem('mc_token');
+  if (!token) return;
+  const blob = new Blob([JSON.stringify({})], { type: 'application/json' });
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon('http://localhost:5000/api/auth/logout', blob);
+  } else {
+    fetch('http://localhost:5000/api/auth/logout', {
+      method: 'POST', keepalive: true,
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    }).catch(() => {});
+  }
+  localStorage.removeItem('mc_token');
+  localStorage.removeItem('mc_user');
+});
+
+// ── Doctor Channel gate ──
+function goChannel() {
+  const user = JSON.parse(localStorage.getItem('mc_user') || 'null');
+  if (!user) {
+    showToast('Please login first to access the Doctor Channel');
+    setTimeout(() => window.location.href = 'auth.html', 1500);
+    return;
+  }
+  if (user.role !== 'doctor' && user.role !== 'admin') {
+    showToast('Doctor Channel is for verified doctors only');
+    return;
+  }
+  window.location.href = 'doctor-channel.html';}
+
+// ── SSE Real-time notifications ──
+try {
+  const _es = new EventSource('http://localhost:5000/api/realtime/stream');
+  _es.onmessage = e => {
+    try {
+      const d = JSON.parse(e.data);
+      if (d.type === 'notification' && d.message) showToast(d.message);
+      if (d.type === 'new_message') showToast('💬 New message received');
+    } catch (_) {}
+  };
+  _es.onerror = () => _es.close();
+} catch (_) {}
+</script>
+</body>
+</html>

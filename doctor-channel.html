@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediConnect — Doctor Channel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0E8A87;--teal-light:#16C8C5;--teal-dark:#076260;
+  --coral:#F4845F;--gold:#F39C12;--violet:#8B5CF6;
+  --dark:#0A1628;--dark2:#1A2940;--text:#2C3E50;--muted:#6B7C8D;
+  --border:#E2E8F0;--white:#fff;--cream:#F8FAF9;--success:#27AE60;
+  --font-d:'Playfair Display',serif;--font-b:'DM Sans',sans-serif;
+  --r:14px;--shadow:0 4px 24px rgba(14,138,135,.12);--shadow-lg:0 12px 48px rgba(14,138,135,.18);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--cream);color:var(--text);min-height:100vh}
+
+/* ── NAV ── */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(14,138,135,.1);box-shadow:0 2px 20px rgba(0,0,0,.06)}
+.nav-inner{max-width:1280px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:24px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-d);font-size:1.3rem;font-weight:700;color:var(--teal-dark)}
+.logo-icon{font-size:1.5rem}
+.nav-title{font-size:1rem;font-weight:700;color:var(--dark);padding:6px 16px;background:rgba(14,138,135,.08);border-radius:20px;display:flex;align-items:center;gap:8px}
+.nav-badge{background:var(--teal);color:white;font-size:.65rem;font-weight:800;padding:2px 7px;border-radius:20px}
+.nav-actions{margin-left:auto;display:flex;align-items:center;gap:12px}
+.back-link{text-decoration:none;color:var(--teal);font-weight:600;font-size:.88rem;display:flex;align-items:center;gap:6px}
+.btn-post{background:var(--teal);color:white;border:none;border-radius:9px;padding:9px 20px;font-weight:700;cursor:pointer;font-family:var(--font-b);font-size:.88rem;transition:all .2s}
+.btn-post:hover{background:var(--teal-dark)}
+
+/* ── LAYOUT ── */
+.layout{max-width:1280px;margin:0 auto;padding:32px 24px;display:grid;grid-template-columns:280px 1fr 300px;gap:24px;align-items:start}
+
+/* ── SIDEBAR ── */
+.sidebar{position:sticky;top:90px}
+.sidebar-card{background:var(--white);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.sidebar-card h3{font-family:var(--font-b);font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:14px}
+.filter-btn{width:100%;text-align:left;background:transparent;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;font-family:var(--font-b);font-size:.88rem;color:var(--text);transition:all .2s;display:flex;align-items:center;gap:10px;font-weight:500}
+.filter-btn:hover,.filter-btn.active{background:rgba(14,138,135,.08);color:var(--teal-dark);font-weight:600}
+.filter-btn .fi{width:28px;text-align:center}
+.filter-btn .fcount{margin-left:auto;font-size:.72rem;background:var(--border);padding:2px 8px;border-radius:20px;color:var(--muted)}
+.filter-btn.active .fcount{background:var(--teal);color:white}
+.online-list{display:flex;flex-direction:column;gap:10px}
+.online-doc{display:flex;align-items:center;gap:10px}
+.od-avatar{font-size:1.4rem;width:36px;height:36px;background:linear-gradient(135deg,rgba(14,138,135,.1),rgba(22,200,197,.1));border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.od-dot{width:9px;height:9px;background:var(--success);border-radius:50%;position:absolute;bottom:0;right:0;border:2px solid white}
+.od-info strong{display:block;font-size:.82rem;color:var(--dark);line-height:1.2}
+.od-info span{font-size:.72rem;color:var(--muted)}
+.rules-list{list-style:none;display:flex;flex-direction:column;gap:8px}
+.rules-list li{font-size:.8rem;color:var(--muted);display:flex;gap:8px;line-height:1.4}
+.rules-list li::before{content:'✓';color:var(--teal);font-weight:700;flex-shrink:0}
+
+/* ── FEED ── */
+.feed-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.feed-header h2{font-family:var(--font-d);font-size:1.5rem;color:var(--dark)}
+.sort-select{border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:var(--font-b);font-size:.82rem;outline:none;background:white;color:var(--text)}
+
+/* Post composer */
+.composer{background:var(--white);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:24px;display:none}
+.composer.open{display:block;animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.composer-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.comp-avatar{font-size:1.8rem;width:44px;height:44px;background:rgba(14,138,135,.1);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.composer-header div strong{display:block;font-size:.9rem;color:var(--dark)}
+.composer-header div span{font-size:.78rem;color:var(--muted)}
+.comp-type-row{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.type-chip{border:1.5px solid var(--border);border-radius:20px;padding:6px 14px;cursor:pointer;font-size:.78rem;font-weight:600;background:white;color:var(--muted);transition:all .2s}
+.type-chip.selected{border-color:var(--teal);background:rgba(14,138,135,.08);color:var(--teal-dark)}
+.comp-textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:14px;font-family:var(--font-b);font-size:.9rem;resize:vertical;min-height:100px;outline:none;transition:border-color .2s}
+.comp-textarea:focus{border-color:var(--teal)}
+.comp-row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center}
+.comp-select{border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:var(--font-b);font-size:.82rem;outline:none;flex:1;min-width:140px}
+.urgency-select{border:1px solid var(--border);border-radius:8px;padding:8px 12px;font-family:var(--font-b);font-size:.82rem;outline:none}
+.urgency-select option[value="urgent"]{color:var(--coral)}
+.urgency-select option[value="critical"]{color:#E74C3C}
+.btn-comp-submit{background:var(--teal);color:white;border:none;border-radius:9px;padding:9px 20px;font-weight:700;cursor:pointer;font-family:var(--font-b);margin-left:auto}
+.btn-comp-cancel{background:transparent;color:var(--muted);border:none;cursor:pointer;font-family:var(--font-b);font-size:.85rem}
+
+/* Post card */
+.post-card{background:var(--white);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);margin-bottom:16px;border-left:4px solid transparent;transition:all .3s}
+.post-card:hover{box-shadow:var(--shadow-lg)}
+.post-card.referral{border-left-color:var(--teal-light)}
+.post-card.discussion{border-left-color:var(--violet)}
+.post-card.announcement{border-left-color:var(--gold)}
+.post-card.case{border-left-color:var(--coral)}
+.post-card.urgent{border-left-color:#E74C3C}
+.post-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:14px}
+.post-avatar{font-size:1.8rem;width:46px;height:46px;background:linear-gradient(135deg,rgba(14,138,135,.1),rgba(22,200,197,.1));border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+.post-online{width:10px;height:10px;background:var(--success);border-radius:50%;position:absolute;bottom:0;right:0;border:2px solid white}
+.post-meta{flex:1;min-width:0}
+.post-meta strong{display:block;font-size:.92rem;color:var(--dark)}
+.post-meta-sub{font-size:.75rem;color:var(--muted);margin-top:2px}
+.post-badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.badge{font-size:.67rem;font-weight:800;text-transform:uppercase;letter-spacing:.4px;padding:3px 9px;border-radius:20px}
+.badge.referral{background:rgba(22,200,197,.15);color:var(--teal-dark)}
+.badge.discussion{background:rgba(139,92,246,.15);color:#6D28D9}
+.badge.announcement{background:rgba(243,156,18,.15);color:#92400E}
+.badge.case{background:rgba(244,132,95,.15);color:#9A3412}
+.badge.urgent{background:rgba(231,76,60,.15);color:#991B1B}
+.badge.normal{background:rgba(39,174,96,.1);color:#166534}
+.post-time{font-size:.72rem;color:var(--muted);white-space:nowrap;flex-shrink:0}
+.post-text{font-size:.9rem;line-height:1.65;color:var(--text);margin-bottom:16px;white-space:pre-line}
+.post-tag{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:var(--teal);background:rgba(14,138,135,.06);border-radius:20px;padding:4px 10px;margin-bottom:12px}
+.post-actions{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.action-btn{display:flex;align-items:center;gap:6px;background:transparent;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-size:.8rem;color:var(--muted);font-family:var(--font-b);transition:all .2s}
+.action-btn:hover{background:rgba(14,138,135,.06);color:var(--teal)}
+.action-btn.liked{color:var(--coral)}
+.action-btn .count{font-weight:700}
+.sep{width:1px;height:20px;background:var(--border)}
+.replies-section{margin-top:16px;padding-top:16px;border-top:1px solid var(--border)}
+.reply-card{display:flex;gap:12px;margin-bottom:12px}
+.reply-avatar{font-size:1.2rem;width:34px;height:34px;background:rgba(14,138,135,.07);border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.reply-bubble{background:var(--cream);border-radius:0 12px 12px 12px;padding:12px 14px;flex:1}
+.reply-bubble .rname{font-size:.78rem;font-weight:700;color:var(--teal-dark);margin-bottom:4px}
+.reply-bubble .rsp{font-size:.78rem;color:var(--muted);margin-left:8px}
+.reply-bubble p{font-size:.85rem;color:var(--text);line-height:1.5}
+.reply-input-row{display:flex;gap:8px;margin-top:12px}
+.reply-input{flex:1;border:1.5px solid var(--border);border-radius:20px;padding:9px 16px;font-family:var(--font-b);font-size:.85rem;outline:none;transition:border-color .2s}
+.reply-input:focus{border-color:var(--teal)}
+.reply-send{background:var(--teal);color:white;border:none;border-radius:20px;padding:9px 18px;cursor:pointer;font-weight:700;font-size:.82rem}
+
+/* Right panel */
+.right-panel{position:sticky;top:90px}
+.rp-card{background:var(--white);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:16px}
+.rp-card h3{font-family:var(--font-b);font-size:.82rem;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:14px}
+.ref-form{display:flex;flex-direction:column;gap:10px}
+.ref-input,.ref-select,.ref-textarea{border:1.5px solid var(--border);border-radius:9px;padding:10px 14px;font-family:var(--font-b);font-size:.85rem;outline:none;transition:border-color .2s;width:100%}
+.ref-input:focus,.ref-select:focus,.ref-textarea:focus{border-color:var(--teal)}
+.ref-textarea{min-height:70px;resize:vertical}
+.ref-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn-ref{background:var(--teal);color:white;border:none;border-radius:9px;padding:11px;font-weight:700;cursor:pointer;font-family:var(--font-b);width:100%;transition:all .2s}
+.btn-ref:hover{background:var(--teal-dark)}
+.discount-list{display:flex;flex-direction:column;gap:8px}
+.dc-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all .2s}
+.dc-item:hover{border-color:var(--teal);background:rgba(14,138,135,.04)}
+.dc-code{font-size:.82rem;font-weight:800;color:var(--teal-dark);font-family:monospace;letter-spacing:.5px}
+.dc-desc{font-size:.72rem;color:var(--muted);margin-top:2px}
+.dc-pct{font-size:1rem;font-weight:800;color:var(--teal)}
+.dc-copied{font-size:.7rem;color:var(--success);display:none}
+
+/* Loading skeleton */
+.skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px;height:14px;margin:6px 0}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.post-skeleton{background:white;border-radius:var(--r);padding:24px;margin-bottom:16px;box-shadow:var(--shadow)}
+
+/* Realtime indicator */
+.rt-dot{width:8px;height:8px;background:var(--success);border-radius:50%;animation:rtpulse 2s infinite;display:inline-block;margin-right:6px}
+@keyframes rtpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+
+/* Toast */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:white;padding:12px 20px;border-radius:10px;z-index:1000;font-size:.85rem;transform:translateY(80px);opacity:0;transition:all .4s cubic-bezier(.34,1.56,.64,1);max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--success)}
+
+@media(max-width:1100px){.layout{grid-template-columns:240px 1fr}}
+@media(max-width:900px){.right-panel{display:none}.layout{grid-template-columns:1fr}}
+@media(max-width:600px){.layout{padding:16px}.sidebar{display:none}}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-icon">⊕</span>MediConnect</a>
+    <div class="nav-title">
+      👨‍⚕️ Doctor Channel
+      <span class="nav-badge" id="onlineCount">6 online</span>
+    </div>
+    <div class="nav-actions">
+      <div style="display:flex;align-items:center;font-size:.78rem;color:var(--muted)">
+        <span class="rt-dot"></span>Live
+      </div>
+      <a href="ai-analysis.html" class="back-link" style="background:rgba(139,92,246,.1);color:#6D28D9;border:1px solid rgba(139,92,246,.2)">🧠 AI Analysis</a>
+      <a href="index.html" class="back-link">← Back to Platform</a>
+      <button class="btn-post" onclick="toggleComposer()">+ New Post</button>
+    </div>
+  </div>
+</nav>
+
+<div class="layout">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-card">
+      <h3>Filter By</h3>
+      <button class="filter-btn active" onclick="setFilter('',this)"><span class="fi">📋</span>All Posts<span class="fcount" id="fc-all">0</span></button>
+      <button class="filter-btn" onclick="setFilter('discussion',this)"><span class="fi">💬</span>Discussions<span class="fcount" id="fc-disc">0</span></button>
+      <button class="filter-btn" onclick="setFilter('referral',this)"><span class="fi">📤</span>Referrals<span class="fcount" id="fc-ref">0</span></button>
+      <button class="filter-btn" onclick="setFilter('case',this)"><span class="fi">🩺</span>Case Studies<span class="fcount" id="fc-case">0</span></button>
+      <button class="filter-btn" onclick="setFilter('announcement',this)"><span class="fi">📢</span>Announcements<span class="fcount" id="fc-ann">0</span></button>
+    </div>
+    <div class="sidebar-card">
+      <h3>Online Now</h3>
+      <div class="online-list" id="onlineList"></div>
+    </div>
+    <div class="sidebar-card">
+      <h3>Channel Rules</h3>
+      <ul class="rules-list">
+        <li>Patient info must be anonymized</li>
+        <li>Evidence-based discussion only</li>
+        <li>Respectful professional discourse</li>
+        <li>Urgent cases must be flagged</li>
+        <li>No commercial promotion</li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- MAIN FEED -->
+  <main>
+    <div class="feed-header">
+      <h2>Doctor Community</h2>
+      <select class="sort-select" onchange="loadPosts()">
+        <option value="">Latest First</option>
+        <option value="urgent">Urgent First</option>
+      </select>
+    </div>
+
+    <!-- Composer -->
+    <div class="composer" id="composer">
+      <div class="composer-header">
+        <div class="comp-avatar">👨‍⚕️</div>
+        <div><strong id="compDoctorName">Dr. Rajesh Sharma</strong><span>Cardiologist · Bir Hospital</span></div>
+      </div>
+      <div class="comp-type-row">
+        <button class="type-chip selected" onclick="selectType('discussion',this)">💬 Discussion</button>
+        <button class="type-chip" onclick="selectType('referral',this)">📋 Referral</button>
+        <button class="type-chip" onclick="selectType('case',this)">🩺 Case Study</button>
+        <button class="type-chip" onclick="selectType('announcement',this)">📢 Announcement</button>
+      </div>
+      <textarea class="comp-textarea" id="compText" placeholder="Share a clinical insight, ask for referral, discuss a case..."></textarea>
+      <div class="comp-row">
+        <select class="comp-select" id="compSpecialty">
+          <option value="">Tag Specialty (optional)</option>
+          <option>Cardiologist</option><option>Dermatologist</option>
+          <option>Neurologist</option><option>Gynecologist</option>
+          <option>Pediatrician</option><option>Psychiatrist</option>
+          <option>Orthopedist</option><option>Ophthalmologist</option>
+        </select>
+        <select class="urgency-select" id="compUrgency">
+          <option value="normal">Normal</option>
+          <option value="urgent">⚠ Urgent</option>
+          <option value="critical">🚨 Critical</option>
+        </select>
+        <button class="btn-comp-cancel" onclick="toggleComposer()">Cancel</button>
+        <button class="btn-comp-submit" onclick="submitPost()">Post →</button>
+      </div>
+    </div>
+
+    <div id="feedContainer"></div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="rp-card">
+      <h3>📋 Send Referral</h3>
+      <div class="ref-form">
+        <select class="ref-select" id="refFrom"><option value="">From Doctor</option></select>
+        <select class="ref-select" id="refTo"><option value="">To Doctor</option></select>
+        <div class="ref-row">
+          <input class="ref-input" id="refPatient" placeholder="Patient name">
+          <input class="ref-input" id="refAge" placeholder="Age" type="number">
+        </div>
+        <input class="ref-input" id="refPhone" placeholder="Patient phone (optional)">
+        <textarea class="ref-textarea" id="refReason" placeholder="Reason for referral..."></textarea>
+        <select class="ref-select" id="refUrgency">
+          <option value="routine">Routine</option>
+          <option value="urgent">⚠ Urgent</option>
+          <option value="emergency">🚨 Emergency</option>
+        </select>
+        <button class="btn-ref" onclick="sendReferral()">Send Referral</button>
+      </div>
+    </div>
+
+    <div class="rp-card">
+      <h3>🎟 Active Discounts</h3>
+      <div class="discount-list" id="discountList"></div>
+    </div>
+  </aside>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let currentFilter = '';
+let currentType   = 'discussion';
+let allPosts      = [];
+
+// ── INIT ──
+(async()=>{
+  await loadPosts();
+  loadDiscounts();
+  populateDoctorSelects();
+  renderOnlineDoctors();
+  connectSSE();
+})();
+
+// ── SSE ──
+function connectSSE(){
+  try{
+    const es = new EventSource(`${API}/realtime/stream`);
+    es.onmessage = e=>{
+      const d = JSON.parse(e.data);
+      if(d.type==='channel_post'||d.type==='channel_reply') loadPosts();
+      if(d.type==='new_referral') showToast(`📋 New referral — urgency: ${d.data.urgency}`,'success');
+    };
+  }catch(e){}
+}
+
+// ── POSTS ──
+async function loadPosts(){
+  const url = new URL(`${API}/doctor-channel/messages`);
+  if(currentFilter) url.searchParams.set('type',currentFilter);
+  try{
+    const r = await fetch(url); const d = await r.json();
+    if(d.success){ allPosts=d.data.messages; renderPosts(allPosts); updateCounts(); }
+  }catch(e){ renderFallback(); }
+}
+
+function renderPosts(posts){
+  const container = document.getElementById('feedContainer');
+  if(!posts.length){
+    container.innerHTML=`<div style="text-align:center;padding:60px 20px;color:var(--muted)">
+      <div style="font-size:3rem;margin-bottom:12px">👨‍⚕️</div>
+      <h3 style="margin-bottom:8px;font-family:var(--font-d);color:var(--dark)">No posts yet</h3>
+      <p style="font-size:.9rem">Be the first to start a discussion in this channel.</p>
+    </div>`; return;
+  }
+  container.innerHTML = posts.map(p=>renderPost(p)).join('');
+}
+
+function renderPost(p){
+  const urg    = p.urgency&&p.urgency!=='normal' ? `<span class="badge ${p.urgency==='critical'?'urgent':'urgent'}">${p.urgency==='critical'?'🚨 Critical':'⚠ Urgent'}</span>` : '';
+  const tag    = p.specialty_tag ? `<div class="post-tag">🏷 ${p.specialty_tag}</div>` : '';
+  const replies = (p.replies||[]).map(r=>`
+    <div class="reply-card">
+      <div class="reply-avatar">👨‍⚕️</div>
+      <div class="reply-bubble">
+        <div><span class="rname">${r.doctor_name}</span><span class="rsp">${r.doctor_specialty} · ${r.time_display||''}</span></div>
+        <p>${r.text}</p>
+      </div>
+    </div>`).join('');
+  return `
+  <div class="post-card ${p.urgency&&p.urgency!=='normal'?'urgent':p.type}" id="post-${p.id}">
+    <div class="post-header">
+      <div class="post-avatar">👨‍⚕️<div class="post-online"></div></div>
+      <div class="post-meta">
+        <strong>${p.doctor_name}</strong>
+        <div class="post-meta-sub">${p.doctor_specialty} · ${p.doctor_hospital||''}</div>
+        <div class="post-badges">
+          <span class="badge ${p.type}">${
+            p.type==='referral'?'📤 Referral':p.type==='discussion'?'💬 Discussion':
+            p.type==='case'?'🩺 Case':p.type==='announcement'?'📢 Announcement':p.type
+          }</span>
+          ${urg}
+        </div>
+      </div>
+      <div class="post-time">${p.time_display||''}</div>
+    </div>
+    ${tag}
+    <div class="post-text">${escHtml(p.text)}</div>
+    <div class="post-actions">
+      <button class="action-btn ${(p.likes||[]).length?'liked':''}" onclick="likePost('${p.id}',this)">
+        ♥ <span class="count">${(p.likes||[]).length}</span> Like
+      </button>
+      <div class="sep"></div>
+      <button class="action-btn" onclick="toggleReplies('${p.id}')">
+        💬 <span>${(p.replies||[]).length}</span> Reply
+      </button>
+      <div class="sep"></div>
+      <button class="action-btn" onclick="copyPost('${p.id}')">🔗 Share</button>
+    </div>
+    <div class="replies-section" id="replies-${p.id}" style="${(p.replies||[]).length?'':'display:none'}">
+      <div id="replies-list-${p.id}">${replies}</div>
+      <div class="reply-input-row">
+        <input class="reply-input" id="ri-${p.id}" placeholder="Write a reply..." onkeypress="if(event.key==='Enter')submitReply('${p.id}')">
+        <button class="reply-send" onclick="submitReply('${p.id}')">↑</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderFallback(){
+  const posts = [
+    {id:'s1',doctor_name:'Dr. Rajesh Sharma',doctor_specialty:'Cardiologist',doctor_hospital:'Bir Hospital',text:'Seeing 3 hypertensive emergencies in 2 days (BP >200/120). Anyone else noticing a spike? Could be cold weather related.',type:'discussion',specialty_tag:'Cardiologist',urgency:'normal',replies:[{doctor_name:'Dr. Anish Thapa',doctor_specialty:'Neurologist',text:'Yes — 2 hypertensive encephalopathy cases this week. Worth a formal review.',time_display:'9:15 AM'}],likes:[2,4,5],time_display:'Today 9:00 AM'},
+    {id:'s2',doctor_name:'Dr. Sita Maharjan',doctor_specialty:'Gynecologist',doctor_hospital:'Maternity Hospital',text:'📋 Seeking neurology input — 34F, 28wk pregnant, severe headaches + visual disturbances. BP normal, pre-eclampsia ruled out.',type:'referral',specialty_tag:'Neurologist',urgency:'urgent',replies:[],likes:[1,3],time_display:'Today 8:30 AM'},
+    {id:'s3',doctor_name:'Dr. Ram Bahadur KC',doctor_specialty:'Pediatrician',doctor_hospital:"Kanti Children's Hospital",text:'📢 Rotavirus vaccine now available at Kanti. Limited stock — refer eligible children under 2 years this week.',type:'announcement',specialty_tag:'',urgency:'normal',replies:[],likes:[1,2,4,7,8],time_display:'Yesterday'},
+  ];
+  allPosts = posts; renderPosts(posts);
+}
+
+function updateCounts(){
+  const counts = {all:allPosts.length,disc:0,ref:0,case:0,ann:0};
+  allPosts.forEach(p=>{
+    if(p.type==='discussion')counts.disc++;
+    if(p.type==='referral')counts.ref++;
+    if(p.type==='case')counts.case++;
+    if(p.type==='announcement')counts.ann++;
+  });
+  document.getElementById('fc-all').textContent  = counts.all;
+  document.getElementById('fc-disc').textContent = counts.disc;
+  document.getElementById('fc-ref').textContent  = counts.ref;
+  document.getElementById('fc-case').textContent = counts.case;
+  document.getElementById('fc-ann').textContent  = counts.ann;
+}
+
+// ── COMPOSER ──
+function toggleComposer(){
+  const c=document.getElementById('composer');
+  c.classList.toggle('open');
+  if(c.classList.contains('open')) document.getElementById('compText').focus();
+}
+function selectType(type,el){
+  currentType=type;
+  document.querySelectorAll('.type-chip').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  const ta=document.getElementById('compText');
+  const placeholders={discussion:'Share a clinical insight, ask a question, or start a discussion...',
+    referral:'Describe the case for referral (anonymize patient info)...',
+    case:'Present the case: history, findings, diagnosis, treatment...',
+    announcement:'Share an announcement with the doctor community...'};
+  ta.placeholder=placeholders[type]||'';
+}
+async function submitPost(){
+  const text=document.getElementById('compText').value.trim();
+  if(!text){showToast('Please write something before posting','');return;}
+  try{
+    const r=await fetch(`${API}/doctor-channel/post`,{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({doctor_id:1,text,type:currentType,
+        specialty_tag:document.getElementById('compSpecialty').value,
+        urgency:document.getElementById('compUrgency').value})});
+    const d=await r.json();
+    if(d.success){document.getElementById('compText').value='';toggleComposer();loadPosts();showToast('Posted!','success');}
+    else showToast(d.message,'');
+  }catch(e){
+    // Fallback: add to local
+    allPosts.unshift({id:Date.now().toString(),doctor_name:'Dr. Rajesh Sharma',doctor_specialty:'Cardiologist',
+      doctor_hospital:'Bir Hospital',text,type:currentType,specialty_tag:document.getElementById('compSpecialty').value,
+      urgency:document.getElementById('compUrgency').value,replies:[],likes:[],time_display:'Just now'});
+    renderPosts(allPosts);toggleComposer();showToast('Posted (offline)','success');
+  }
+}
+
+// ── REPLIES ──
+function toggleReplies(id){
+  const s=document.getElementById(`replies-${id}`);
+  s.style.display=s.style.display==='none'?'block':'none';
+  if(s.style.display==='block') document.getElementById(`ri-${id}`)?.focus();
+}
+async function submitReply(msgId){
+  const inp=document.getElementById(`ri-${msgId}`);
+  const text=inp.value.trim(); if(!text) return;
+  try{
+    await fetch(`${API}/doctor-channel/reply`,{method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message_id:msgId,doctor_id:2,text})});
+  }catch(e){}
+  // Optimistic update
+  const list=document.getElementById(`replies-list-${msgId}`);
+  list.insertAdjacentHTML('beforeend',`
+    <div class="reply-card">
+      <div class="reply-avatar">👩‍⚕️</div>
+      <div class="reply-bubble">
+        <div><span class="rname">Dr. Priya Gurung</span><span class="rsp">Dermatologist · Just now</span></div>
+        <p>${escHtml(text)}</p>
+      </div>
+    </div>`);
+  inp.value=''; showToast('Reply posted','success');
+}
+
+async function likePost(id,btn){
+  try{
+    const r=await fetch(`${API}/doctor-channel/like`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({message_id:id,doctor_id:1})});
+    const d=await r.json();
+    if(d.success){
+      btn.classList.toggle('liked',d.data.action==='liked');
+      btn.querySelector('.count').textContent=d.data.likes;
+    }
+  }catch(e){
+    btn.classList.toggle('liked'); showToast('Liked!','success');
+  }
+}
+function copyPost(id){ navigator.clipboard?.writeText(window.location.href+'#post-'+id); showToast('Link copied!','success'); }
+
+// ── FILTER ──
+function setFilter(type,btn){
+  currentFilter=type;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  loadPosts();
+}
+
+// ── REFERRAL ──
+function populateDoctorSelects(){
+  const docs=[
+    {id:1,name:'Dr. Rajesh Sharma',sp:'Cardiologist'},
+    {id:2,name:'Dr. Priya Gurung',sp:'Dermatologist'},
+    {id:3,name:'Dr. Anish Thapa',sp:'Neurologist'},
+    {id:4,name:'Dr. Sita Maharjan',sp:'Gynecologist'},
+    {id:5,name:'Dr. Ram Bahadur KC',sp:'Pediatrician'},
+    {id:6,name:'Dr. Meena Poudel',sp:'Psychiatrist'},
+    {id:7,name:'Dr. Suresh Shrestha',sp:'Orthopedist'},
+    {id:8,name:'Dr. Kamala Tamang',sp:'Ophthalmologist'},
+  ];
+  const from=document.getElementById('refFrom');
+  const to=document.getElementById('refTo');
+  docs.forEach(d=>{
+    from.insertAdjacentHTML('beforeend',`<option value="${d.id}">${d.name} (${d.sp})</option>`);
+    to.insertAdjacentHTML('beforeend',`<option value="${d.id}">${d.name} (${d.sp})</option>`);
+  });
+}
+
+async function sendReferral(){
+  const fdid=parseInt(document.getElementById('refFrom').value);
+  const tdid=parseInt(document.getElementById('refTo').value);
+  const pname=document.getElementById('refPatient').value.trim();
+  const page=document.getElementById('refAge').value;
+  const reason=document.getElementById('refReason').value.trim();
+  const urgency=document.getElementById('refUrgency').value;
+  if(!fdid||!tdid){showToast('Select both doctors','');return;}
+  if(!pname||!reason){showToast('Patient name and reason required','');return;}
+  if(fdid===tdid){showToast('From and To doctor must be different','');return;}
+  try{
+    const r=await fetch(`${API}/referrals`,{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({from_doctor_id:fdid,to_doctor_id:tdid,patient_name:pname,
+        patient_age:page,patient_phone:document.getElementById('refPhone').value,
+        reason,urgency})});
+    const d=await r.json();
+    if(d.success){
+      ['refPatient','refAge','refPhone','refReason'].forEach(id=>document.getElementById(id).value='');
+      showToast(`Referral sent! ID: ${d.data.referral.id}`,'success');
+      loadPosts();
+    }else showToast(d.message,'');
+  }catch(e){
+    showToast(`Referral posted to channel (offline mode)`,'success');
+    loadPosts();
+  }
+}
+
+// ── DISCOUNTS ──
+async function loadDiscounts(){
+  const container=document.getElementById('discountList');
+  try{
+    const r=await fetch(`${API}/discounts`);const d=await r.json();
+    const discounts=d.data?.discounts||[];
+    container.innerHTML=discounts.map(dc=>`
+      <div class="dc-item" onclick="copyCode('${dc.code}',this)">
+        <div><div class="dc-code">${dc.code}</div><div class="dc-desc">${dc.description}</div></div>
+        <div style="text-align:right"><div class="dc-pct">${dc.percent}%</div><div class="dc-copied" id="cp-${dc.code}">Copied!</div></div>
+      </div>`).join('');
+  }catch(e){
+    const fallback=[{code:'WELCOME20',percent:20,description:'Welcome — 20% off'},{code:'HEALTH30',percent:30,description:'Health Awareness — 30% off'},{code:'FIRST50',percent:50,description:'First-timer — 50% off'}];
+    container.innerHTML=fallback.map(dc=>`
+      <div class="dc-item" onclick="copyCode('${dc.code}',this)">
+        <div><div class="dc-code">${dc.code}</div><div class="dc-desc">${dc.description}</div></div>
+        <div style="text-align:right"><div class="dc-pct">${dc.percent}%</div></div>
+      </div>`).join('');
+  }
+}
+function copyCode(code,el){
+  navigator.clipboard?.writeText(code);
+  showToast(`Code "${code}" copied to clipboard!`,'success');
+}
+
+// ── ONLINE DOCS ──
+function renderOnlineDoctors(){
+  const docs=[
+    {name:'Dr. Rajesh Sharma',sp:'Cardiologist',av:'👨‍⚕️'},
+    {name:'Dr. Priya Gurung',sp:'Dermatologist',av:'👩‍⚕️'},
+    {name:'Dr. Sita Maharjan',sp:'Gynecologist',av:'👩‍⚕️'},
+    {name:'Dr. Ram Bahadur KC',sp:'Pediatrician',av:'👨‍⚕️'},
+    {name:'Dr. Suresh Shrestha',sp:'Orthopedist',av:'👨‍⚕️'},
+    {name:'Dr. Kamala Tamang',sp:'Ophthalmologist',av:'👩‍⚕️'},
+  ];
+  document.getElementById('onlineList').innerHTML=docs.map(d=>`
+    <div class="online-doc">
+      <div class="od-avatar">${d.av}<div class="od-dot"></div></div>
+      <div class="od-info"><strong>${d.name}</strong><span>${d.sp}</span></div>
+    </div>`).join('');
+  document.getElementById('onlineCount').textContent=`${docs.length} online`;
+}
+
+// ── UTILS ──
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className=`toast ${type} show`;
+  setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>

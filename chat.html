@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediConnect — Conversations</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0E8A87;--tl:#16C8C5;--td:#076260;
+  --coral:#F4845F;--gold:#F39C12;--violet:#8B5CF6;
+  --dark:#0A1628;--dark2:#1A2940;--text:#2C3E50;--muted:#6B7C8D;
+  --border:#E8EDF2;--white:#fff;--cream:#F6F9F8;
+  --success:#27AE60;--danger:#E74C3C;
+  --msg-out-bg:linear-gradient(135deg,#0E8A87,#076260);
+  --msg-in-bg:#fff;
+  --fd:'Playfair Display',serif;--fb:'DM Sans',sans-serif;
+  --r:16px;
+  --sidebar:320px;
+  --nav:62px;
+}
+html,body{height:100%;overflow:hidden;font-family:var(--fb);background:var(--cream);color:var(--text)}
+
+/* ══ SCROLLBAR ══ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:10px}
+
+/* ══ NAV ══ */
+.nav{height:var(--nav);background:var(--dark);display:flex;align-items:center;padding:0 20px;gap:16px;position:relative;z-index:200;flex-shrink:0}
+.nav-logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nav-logo-icon{width:36px;height:36px;background:rgba(22,200,197,.15);border:1px solid rgba(22,200,197,.25);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.nav-logo-text{font-family:var(--fd);font-size:1.15rem;color:white;font-weight:700}
+.nav-badge{background:rgba(22,200,197,.15);border:1px solid rgba(22,200,197,.2);color:var(--tl);font-size:.65rem;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.6px;text-transform:uppercase}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.nav-user{display:flex;align-items:center;gap:10px;padding:6px 12px;background:rgba(255,255,255,.07);border-radius:20px;cursor:pointer}
+.nav-avatar{width:30px;height:30px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700;color:white;flex-shrink:0}
+.nav-name{font-size:.82rem;font-weight:600;color:rgba(255,255,255,.85)}
+.nav-role{font-size:.67rem;color:rgba(255,255,255,.4);background:rgba(255,255,255,.08);padding:2px 7px;border-radius:10px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.nav-home{text-decoration:none;padding:7px 14px;background:rgba(255,255,255,.08);border-radius:8px;font-size:.78rem;font-weight:600;color:rgba(255,255,255,.7);transition:all .2s}
+.nav-home:hover{background:rgba(255,255,255,.14);color:white}
+
+/* ══ SHELL ══ */
+.shell{display:flex;height:calc(100vh - var(--nav));overflow:hidden}
+
+/* ══ SIDEBAR ══ */
+.sidebar{width:var(--sidebar);background:var(--white);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:transform .3s}
+.sb-top{padding:16px 16px 0;flex-shrink:0}
+.sb-heading{font-family:var(--fd);font-size:1.2rem;color:var(--dark);margin-bottom:4px}
+.sb-sub{font-size:.75rem;color:var(--muted);margin-bottom:14px}
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--cream);border:1.5px solid var(--border);border-radius:10px;padding:9px 13px;transition:border-color .2s}
+.search-bar:focus-within{border-color:var(--teal)}
+.search-bar input{border:none;background:transparent;outline:none;font-family:var(--fb);font-size:.85rem;flex:1;color:var(--text)}
+.search-bar input::placeholder{color:var(--muted)}
+.sb-tabs{display:flex;gap:0;margin-top:14px;border-bottom:2px solid var(--border)}
+.sb-tab{flex:1;padding:9px 6px;border:none;background:transparent;font-family:var(--fb);font-size:.78rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-2px;transition:all .2s}
+.sb-tab.active{color:var(--teal);border-bottom-color:var(--teal)}
+.convo-list{flex:1;overflow-y:auto;padding:8px 0}
+.convo-item{display:flex;align-items:center;gap:12px;padding:12px 16px;cursor:pointer;transition:background .15s;position:relative}
+.convo-item:hover{background:var(--cream)}
+.convo-item.active{background:rgba(14,138,135,.07)}
+.convo-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--teal);border-radius:0 3px 3px 0}
+.ci-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;position:relative}
+.ci-avatar.doctor{background:linear-gradient(135deg,rgba(14,138,135,.15),rgba(22,200,197,.1))}
+.ci-avatar.patient{background:linear-gradient(135deg,rgba(244,132,95,.12),rgba(243,156,18,.08))}
+.ci-online{width:11px;height:11px;background:var(--success);border-radius:50%;border:2px solid white;position:absolute;bottom:1px;right:1px}
+.ci-offline{width:11px;height:11px;background:var(--muted);border-radius:50%;border:2px solid white;position:absolute;bottom:1px;right:1px}
+.ci-body{flex:1;min-width:0}
+.ci-name{font-size:.87rem;font-weight:700;color:var(--dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci-preview{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ci-preview.unread{color:var(--text);font-weight:600}
+.ci-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex-shrink:0}
+.ci-time{font-size:.68rem;color:var(--muted)}
+.ci-badge{width:18px;height:18px;background:var(--teal);color:white;border-radius:50%;font-size:.62rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.ci-sp{font-size:.67rem;color:var(--teal);font-weight:700;margin-top:2px}
+
+/* ══ MAIN CHAT AREA ══ */
+.chat-area{flex:1;display:flex;flex-direction:column;min-width:0;background:var(--cream)}
+
+/* ── Chat header ── */
+.chat-header{height:66px;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:14px;flex-shrink:0;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.ch-back{display:none;background:transparent;border:none;cursor:pointer;font-size:1.2rem;color:var(--muted);padding:4px 8px;border-radius:8px;margin-left:-6px}
+.ch-avatar{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;background:linear-gradient(135deg,rgba(14,138,135,.15),rgba(22,200,197,.1));position:relative}
+.ch-online-dot{width:11px;height:11px;border-radius:50%;border:2px solid white;position:absolute;bottom:0;right:0}
+.ch-online-dot.on{background:var(--success)}
+.ch-online-dot.off{background:var(--muted)}
+.ch-info{flex:1;min-width:0}
+.ch-name{font-size:.95rem;font-weight:700;color:var(--dark)}
+.ch-status{font-size:.73rem;color:var(--muted);margin-top:1px}
+.ch-status.online{color:var(--success)}
+.ch-actions{display:flex;align-items:center;gap:6px}
+.ch-btn{width:38px;height:38px;border-radius:10px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1rem;transition:all .2s;background:var(--cream)}
+.ch-btn:hover{background:rgba(14,138,135,.1);color:var(--teal)}
+.ch-btn.audio-call{background:rgba(39,174,96,.08);color:var(--success)}
+.ch-btn.audio-call:hover{background:rgba(39,174,96,.18)}
+.ch-btn.video-call{background:rgba(14,138,135,.08);color:var(--teal)}
+.ch-btn.video-call:hover{background:rgba(14,138,135,.18)}
+
+/* ── Messages area ── */
+.messages-wrap{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg-day-divider{text-align:center;position:relative;margin:8px 0}
+.msg-day-divider::before{content:'';position:absolute;left:0;right:0;top:50%;height:1px;background:var(--border)}
+.msg-day-divider span{background:var(--cream);padding:0 12px;font-size:.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;position:relative}
+
+/* Message bubbles */
+.msg-row{display:flex;gap:10px;max-width:72%;animation:msgIn .2s ease}
+@keyframes msgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.msg-row.out{margin-left:auto;flex-direction:row-reverse}
+.msg-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;align-self:flex-end;background:rgba(14,138,135,.1)}
+.msg-row.out .msg-avatar{background:rgba(22,200,197,.15)}
+.msg-bubble{padding:11px 15px;border-radius:18px;max-width:100%;word-break:break-word;position:relative}
+.msg-row.in .msg-bubble{background:var(--white);border-radius:4px 18px 18px 18px;box-shadow:0 1px 6px rgba(0,0,0,.06)}
+.msg-row.out .msg-bubble{background:linear-gradient(135deg,#0E8A87,#065F5D);color:white;border-radius:18px 18px 4px 18px}
+.msg-text{font-size:.88rem;line-height:1.55}
+.msg-time{font-size:.62rem;margin-top:5px;opacity:.65;text-align:right;display:flex;align-items:center;justify-content:flex-end;gap:4px}
+.msg-row.in .msg-time{color:var(--muted)}
+.msg-tick{font-size:.7rem}
+.msg-tick.read{color:var(--tl)}
+
+/* Image message */
+.msg-img{border-radius:12px;max-width:240px;max-height:200px;object-fit:cover;cursor:pointer;display:block;transition:transform .2s}
+.msg-img:hover{transform:scale(1.02)}
+.msg-row.in .msg-bubble.img-bubble{padding:6px;background:white}
+.msg-row.out .msg-bubble.img-bubble{padding:6px;background:linear-gradient(135deg,rgba(14,138,135,.2),rgba(6,95,93,.2));border:1px solid rgba(22,200,197,.3)}
+
+/* Audio message */
+.audio-msg{display:flex;align-items:center;gap:10px;min-width:200px;padding:4px 2px}
+.audio-play-btn{width:36px;height:36px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;transition:all .2s}
+.msg-row.out .audio-play-btn{background:rgba(255,255,255,.2);color:white}
+.msg-row.out .audio-play-btn:hover{background:rgba(255,255,255,.35)}
+.msg-row.in .audio-play-btn{background:rgba(14,138,135,.12);color:var(--teal)}
+.msg-row.in .audio-play-btn:hover{background:rgba(14,138,135,.22)}
+.audio-waveform{flex:1;height:28px;display:flex;align-items:center;gap:2px;cursor:pointer}
+.audio-waveform .bar{border-radius:2px;transition:background .2s}
+.msg-row.out .audio-waveform .bar{background:rgba(255,255,255,.5)}
+.msg-row.in .audio-waveform .bar{background:rgba(14,138,135,.35)}
+.audio-waveform.playing .bar{animation:wave .8s ease-in-out infinite}
+.audio-waveform.playing .bar:nth-child(2n){animation-delay:.15s}
+.audio-waveform.playing .bar:nth-child(3n){animation-delay:.3s}
+@keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.8)}}
+.audio-duration{font-size:.68rem;font-weight:700;opacity:.7}
+
+/* System / call record messages */
+.msg-system{text-align:center;padding:8px 16px;font-size:.75rem;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:8px}
+.msg-system .sys-pill{background:white;border:1px solid var(--border);border-radius:20px;padding:6px 16px;display:flex;align-items:center;gap:8px;font-size:.75rem;color:var(--muted);box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.msg-system .sys-pill .call-icon{font-size:.9rem}
+.msg-system .sys-pill .call-info{font-size:.72rem;font-weight:600;color:var(--text)}
+.msg-system .sys-pill .call-dur{font-size:.68rem;color:var(--muted)}
+
+/* ── Input bar ── */
+.input-bar{background:var(--white);border-top:1px solid var(--border);padding:12px 16px;flex-shrink:0}
+.input-row{display:flex;align-items:flex-end;gap:8px;background:var(--cream);border:1.5px solid var(--border);border-radius:14px;padding:8px 10px 8px 14px;transition:border-color .2s;position:relative}
+.input-row:focus-within{border-color:var(--teal)}
+.input-row textarea{flex:1;border:none;background:transparent;outline:none;font-family:var(--fb);font-size:.88rem;resize:none;max-height:120px;line-height:1.5;padding-top:2px;color:var(--text)}
+.input-row textarea::placeholder{color:var(--muted)}
+.input-actions-left{display:flex;gap:2px;align-items:center}
+.input-actions-right{display:flex;gap:4px;align-items:center}
+.inp-btn{width:34px;height:34px;border-radius:9px;border:none;cursor:pointer;background:transparent;color:var(--muted);font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.inp-btn:hover{background:rgba(14,138,135,.08);color:var(--teal)}
+.send-btn{width:36px;height:36px;border-radius:10px;border:none;cursor:pointer;background:var(--teal);color:white;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .2s;flex-shrink:0}
+.send-btn:hover{background:var(--td);transform:scale(1.05)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* Recording indicator */
+.recording-bar{display:none;align-items:center;gap:10px;padding:10px 14px;background:rgba(231,76,60,.06);border:1px solid rgba(231,76,60,.15);border-radius:12px;margin-bottom:8px}
+.recording-bar.show{display:flex}
+.rec-dot{width:10px;height:10px;background:var(--danger);border-radius:50%;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+.rec-time{font-size:.82rem;font-weight:700;color:var(--danger)}
+.rec-label{font-size:.78rem;color:var(--muted);flex:1}
+.rec-cancel{background:transparent;border:none;cursor:pointer;color:var(--muted);font-size:.8rem;font-weight:600;padding:3px 8px;border-radius:6px}
+.rec-cancel:hover{background:rgba(231,76,60,.1);color:var(--danger)}
+.rec-send{background:var(--danger);color:white;border:none;border-radius:8px;padding:5px 14px;font-size:.78rem;font-weight:700;cursor:pointer;transition:all .2s}
+.rec-send:hover{background:#C0392B}
+
+/* ══ EMPTY CHAT STATE ══ */
+.empty-chat{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px;text-align:center}
+.ec-icon{font-size:4rem;margin-bottom:20px;animation:float 3s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.ec-title{font-family:var(--fd);font-size:1.5rem;color:var(--dark);margin-bottom:8px}
+.ec-sub{font-size:.88rem;color:var(--muted);line-height:1.6;max-width:320px}
+
+/* ══ CALL OVERLAY ══ */
+.call-overlay{position:fixed;inset:0;z-index:1000;display:none;flex-direction:column;align-items:center;justify-content:center}
+.call-overlay.show{display:flex}
+
+/* Video call */
+.video-call-bg{position:absolute;inset:0;background:linear-gradient(135deg,#0A1628 0%,#062020 60%,#0A1628 100%)}
+.video-grid{position:absolute;inset:0;display:grid;place-items:center}
+.remote-video-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.remote-video-placeholder{display:flex;flex-direction:column;align-items:center;gap:14px}
+.rvp-avatar{width:120px;height:120px;border-radius:50%;background:linear-gradient(135deg,rgba(14,138,135,.3),rgba(22,200,197,.2));border:3px solid rgba(22,200,197,.3);display:flex;align-items:center;justify-content:center;font-size:3.5rem;animation:avatarPulse 2.5s ease-in-out infinite}
+@keyframes avatarPulse{0%,100%{box-shadow:0 0 0 0 rgba(22,200,197,.3)}50%{box-shadow:0 0 0 20px rgba(22,200,197,0)}}
+.rvp-name{font-family:var(--fd);font-size:1.4rem;color:white;font-weight:700}
+.rvp-status{font-size:.85rem;color:rgba(255,255,255,.55)}
+.local-video-wrap{position:absolute;bottom:100px;right:20px;width:120px;height:160px;border-radius:14px;background:rgba(14,138,135,.3);border:2px solid rgba(22,200,197,.4);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:2rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.call-info-top{position:absolute;top:0;left:0;right:0;padding:20px 24px;display:flex;align-items:center;gap:14px}
+.call-type-badge{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.8);font-size:.72rem;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+.call-timer{font-family:var(--fd);font-size:1.4rem;color:white;margin-left:auto;font-weight:700;letter-spacing:1px}
+
+/* Audio call */
+.audio-call-bg{position:absolute;inset:0;background:linear-gradient(145deg,var(--dark) 0%,#0D3040 60%,#062020 100%)}
+.audio-call-orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.15;pointer-events:none}
+.audio-call-orb1{width:400px;height:400px;background:var(--tl);top:-100px;right:-100px;animation:orbFloat 6s ease-in-out infinite}
+.audio-call-orb2{width:300px;height:300px;background:var(--coral);bottom:-80px;left:-80px;animation:orbFloat 8s ease-in-out infinite reverse}
+@keyframes orbFloat{0%,100%{transform:scale(1)}50%{transform:scale(1.15) translate(10px,-10px)}}
+.audio-call-content{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:16px;padding-bottom:80px}
+.ac-avatar-wrap{position:relative;margin-bottom:8px}
+.ac-ring{position:absolute;inset:-18px;border-radius:50%;border:2px solid rgba(22,200,197,.3);animation:ring 2.5s ease-in-out infinite}
+.ac-ring2{position:absolute;inset:-36px;border-radius:50%;border:1.5px solid rgba(22,200,197,.15);animation:ring 2.5s ease-in-out infinite .5s}
+@keyframes ring{0%{transform:scale(.8);opacity:.8}100%{transform:scale(1.1);opacity:0}}
+.ac-avatar{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,rgba(14,138,135,.3),rgba(22,200,197,.2));border:3px solid rgba(22,200,197,.4);display:flex;align-items:center;justify-content:center;font-size:3rem}
+.ac-name{font-family:var(--fd);font-size:1.6rem;color:white;font-weight:700}
+.ac-specialty{font-size:.82rem;color:rgba(255,255,255,.5);letter-spacing:.5px}
+.ac-status-text{font-size:.85rem;color:rgba(255,255,255,.55);letter-spacing:.5px}
+.ac-call-timer{font-family:var(--fd);font-size:2.2rem;color:white;font-weight:700;letter-spacing:2px;margin-top:8px}
+
+/* Call controls */
+.call-controls{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center}
+.cc-btn{width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:1.2rem;transition:all .25s;flex-shrink:0}
+.cc-btn:hover{transform:scale(1.1)}
+.cc-btn.mute{background:rgba(255,255,255,.12);color:white}
+.cc-btn.mute:hover{background:rgba(255,255,255,.22)}
+.cc-btn.muted{background:rgba(231,76,60,.2);color:var(--danger)}
+.cc-btn.cam{background:rgba(255,255,255,.12);color:white}
+.cc-btn.cam:hover{background:rgba(255,255,255,.22)}
+.cc-btn.cam-off{background:rgba(231,76,60,.2);color:var(--danger)}
+.cc-btn.end{background:var(--danger);color:white;width:62px;height:62px;font-size:1.4rem}
+.cc-btn.end:hover{background:#C0392B;transform:scale(1.05)}
+.cc-btn.speaker{background:rgba(255,255,255,.12);color:white}
+.cc-label{font-size:.62rem;color:rgba(255,255,255,.45);text-align:center;margin-top:4px;font-weight:600;letter-spacing:.3px}
+.cc-wrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+
+/* ══ IMAGE LIGHTBOX ══ */
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:2000;display:none;align-items:center;justify-content:center;cursor:zoom-out}
+.lightbox.show{display:flex}
+.lightbox img{max-width:92vw;max-height:88vh;border-radius:10px;object-fit:contain;box-shadow:0 20px 80px rgba(0,0,0,.5)}
+.lightbox-close{position:absolute;top:20px;right:20px;background:rgba(255,255,255,.12);border:none;color:white;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;transition:background .2s}
+.lightbox-close:hover{background:rgba(255,255,255,.25)}
+
+/* ══ INCOMING CALL POPUP ══ */
+.incoming-call{position:fixed;top:80px;right:24px;background:var(--dark2);border:1px solid rgba(22,200,197,.25);border-radius:16px;padding:18px 20px;z-index:900;display:none;animation:slideIn .35s ease;min-width:280px;box-shadow:0 16px 48px rgba(0,0,0,.4)}
+.incoming-call.show{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.ic-title{font-size:.7rem;font-weight:800;color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.7px;margin-bottom:12px}
+.ic-body{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.ic-avatar{width:46px;height:46px;border-radius:50%;background:rgba(14,138,135,.2);display:flex;align-items:center;justify-content:center;font-size:1.3rem;animation:avatarPulse 1.5s infinite}
+.ic-info{flex:1}
+.ic-name{font-size:.9rem;font-weight:700;color:white}
+.ic-type{font-size:.75rem;color:rgba(255,255,255,.5);margin-top:2px}
+.ic-actions{display:flex;gap:8px}
+.ic-decline{flex:1;padding:9px;border-radius:9px;background:rgba(231,76,60,.2);color:var(--danger);border:1px solid rgba(231,76,60,.3);cursor:pointer;font-family:var(--fb);font-weight:700;font-size:.8rem;transition:all .2s}
+.ic-decline:hover{background:rgba(231,76,60,.35)}
+.ic-accept{flex:1;padding:9px;border-radius:9px;background:rgba(39,174,96,.2);color:var(--success);border:1px solid rgba(39,174,96,.3);cursor:pointer;font-family:var(--fb);font-weight:700;font-size:.8rem;transition:all .2s}
+.ic-accept:hover{background:rgba(39,174,96,.35)}
+
+/* ══ TOAST ══ */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--dark);color:white;padding:11px 22px;border-radius:10px;font-size:.83rem;font-weight:600;z-index:3000;opacity:0;transition:all .3s;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+/* ══ TYPING INDICATOR ══ */
+.typing-indicator{display:none;gap:10px;align-items:center}
+.typing-indicator.show{display:flex}
+.typing-bubble{background:white;border-radius:18px 18px 18px 4px;padding:10px 16px;box-shadow:0 1px 6px rgba(0,0,0,.06);display:flex;gap:4px;align-items:center}
+.typing-dot{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:typingBounce 1.2s ease infinite}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingBounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-6px)}}
+
+/* ══ RESPONSIVE ══ */
+@media(max-width:768px){
+  :root{--sidebar:100vw}
+  .sidebar{position:absolute;left:0;top:0;bottom:0;z-index:50;transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .ch-back{display:flex}
+  .shell{position:relative}
+}
+
+/* ══ FILE INPUT HIDDEN ══ */
+#imgInput,#fileInput{display:none}
+
+/* No conversation selected pattern */
+.no-convo{display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;padding:40px;text-align:center;gap:16px}
+.no-convo-icon{font-size:4rem;opacity:.4}
+.no-convo-text{font-size:.9rem;color:var(--muted);line-height:1.6;max-width:280px}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <a href="index.html" class="nav-logo">
+    <div class="nav-logo-icon">🏥</div>
+    <span class="nav-logo-text">MediConnect</span>
+  </a>
+  <div class="nav-badge">💬 Conversations</div>
+  <div class="nav-right">
+    <div class="nav-user" id="navUser">
+      <div class="nav-avatar" id="navAvatar">?</div>
+      <span class="nav-name" id="navName">Loading…</span>
+      <span class="nav-role" id="navRole">—</span>
+    </div>
+    <a href="index.html" class="nav-home">🏠 Home</a>
+  </div>
+</nav>
+
+<!-- SHELL -->
+<div class="shell" id="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <div class="sb-heading" id="sbHeading">Conversations</div>
+      <div class="sb-sub" id="sbSub">Your active chats</div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Search…" id="searchInput" oninput="filterConvos(this.value)">
+      </div>
+      <div class="sb-tabs">
+        <button class="sb-tab active" onclick="setTab('all',this)">All</button>
+        <button class="sb-tab" onclick="setTab('online',this)">Online</button>
+        <button class="sb-tab" onclick="setTab('unread',this)">Unread</button>
+      </div>
+    </div>
+    <div class="convo-list" id="convoList"></div>
+  </aside>
+
+  <!-- CHAT AREA -->
+  <div class="chat-area" id="chatArea">
+    <!-- Chat header -->
+    <div class="chat-header" id="chatHeader" style="display:none">
+      <button class="ch-back" onclick="showSidebar()" title="Back">‹</button>
+      <div class="ch-avatar" id="chAvatar">👤<div class="ch-online-dot off" id="chOnlineDot"></div></div>
+      <div class="ch-info">
+        <div class="ch-name" id="chName">—</div>
+        <div class="ch-status" id="chStatus">—</div>
+      </div>
+      <div class="ch-actions">
+        <button class="ch-btn audio-call" title="Audio Call" onclick="startCall('audio')">📞</button>
+        <button class="ch-btn video-call" title="Video Call" onclick="startCall('video')">📹</button>
+      </div>
+    </div>
+
+    <!-- No conversation selected -->
+    <div class="no-convo" id="noConvo">
+      <div class="no-convo-icon">💬</div>
+      <div style="font-family:var(--fd);font-size:1.3rem;color:var(--dark)">Select a conversation</div>
+      <div class="no-convo-text">Choose a contact from the sidebar to start chatting, share images, or make a call.</div>
+    </div>
+
+    <!-- Messages -->
+    <div class="messages-wrap" id="messagesWrap" style="display:none"></div>
+
+    <!-- Typing indicator -->
+    <div style="padding:0 20px 4px;display:none" id="typingWrap">
+      <div class="msg-row in typing-indicator show" id="typingIndicator">
+        <div class="msg-avatar" id="typingAvatar">👤</div>
+        <div class="typing-bubble">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Input bar -->
+    <div class="input-bar" id="inputBar" style="display:none">
+      <div class="recording-bar" id="recordingBar">
+        <div class="rec-dot"></div>
+        <span class="rec-time" id="recTime">0:00</span>
+        <span class="rec-label">Recording audio message…</span>
+        <button class="rec-cancel" onclick="cancelRecording()">Cancel</button>
+        <button class="rec-send" onclick="sendRecording()">Send ▶</button>
+      </div>
+      <div class="input-row">
+        <div class="input-actions-left">
+          <button class="inp-btn" title="Send image" onclick="document.getElementById('imgInput').click()">🖼️</button>
+          <button class="inp-btn" title="Attach file" onclick="document.getElementById('fileInput').click()">📎</button>
+        </div>
+        <textarea id="msgInput" placeholder="Type a message…" rows="1"
+          onkeydown="handleKey(event)" oninput="autoGrow(this);triggerTyping()"></textarea>
+        <div class="input-actions-right">
+          <button class="inp-btn" id="voiceBtn" title="Voice message" onmousedown="startRecording()" onmouseup="stopRecording()" ontouchstart="startRecording()" ontouchend="stopRecording()">🎙️</button>
+          <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send">➤</button>
+        </div>
+      </div>
+      <input type="file" id="imgInput" accept="image/*" onchange="handleImageSend(event)">
+      <input type="file" id="fileInput" accept="*/*" onchange="handleFileSend(event)">
+    </div>
+  </div>
+</div>
+
+<!-- ══ AUDIO CALL OVERLAY ══ -->
+<div class="call-overlay" id="audioCallOverlay">
+  <div class="audio-call-bg"></div>
+  <div class="audio-call-orb audio-call-orb1"></div>
+  <div class="audio-call-orb audio-call-orb2"></div>
+  <div class="audio-call-content" style="position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding-bottom:100px;width:100%">
+    <div class="ac-avatar-wrap" style="margin-bottom:10px">
+      <div class="ac-ring"></div>
+      <div class="ac-ring2"></div>
+      <div class="ac-avatar" id="acAvatar">👤</div>
+    </div>
+    <div class="ac-name" id="acName">—</div>
+    <div class="ac-specialty" id="acSpecialty">MediConnect</div>
+    <div class="ac-status-text" id="acStatusText">Calling…</div>
+    <div class="ac-call-timer" id="acTimer" style="display:none">0:00</div>
+  </div>
+  <div class="call-controls">
+    <div class="cc-wrap">
+      <button class="cc-btn mute" id="muteBtn" onclick="toggleMute()" title="Mute">🎙️</button>
+      <span class="cc-label">Mute</span>
+    </div>
+    <div class="cc-wrap">
+      <button class="cc-btn speaker" id="speakerBtn" onclick="toggleSpeaker()" title="Speaker">🔊</button>
+      <span class="cc-label">Speaker</span>
+    </div>
+    <div class="cc-wrap">
+      <button class="cc-btn end" onclick="endCall()" title="End Call">📵</button>
+      <span class="cc-label">End</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VIDEO CALL OVERLAY ══ -->
+<div class="call-overlay" id="videoCallOverlay">
+  <div class="video-call-bg"></div>
+  <!-- Remote -->
+  <div class="remote-video-wrap">
+    <div class="remote-video-placeholder">
+      <div class="rvp-avatar" id="rvpAvatar">👤</div>
+      <div class="rvp-name" id="rvpName">—</div>
+      <div class="rvp-status" id="rvpStatus">Connecting…</div>
+    </div>
+    <video id="remoteVideo" autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+  </div>
+  <!-- Local -->
+  <div class="local-video-wrap" id="localVideoWrap">
+    📷
+    <video id="localVideo" autoplay playsinline muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none"></video>
+  </div>
+  <!-- Top info -->
+  <div class="call-info-top">
+    <span class="call-type-badge">🎥 Video Call</span>
+    <span class="call-timer" id="vcTimer">0:00</span>
+  </div>
+  <!-- Controls -->
+  <div class="call-controls">
+    <div class="cc-wrap">
+      <button class="cc-btn mute" id="vMuteBtn" onclick="toggleMute()" title="Mute">🎙️</button>
+      <span class="cc-label">Mute</span>
+    </div>
+    <div class="cc-wrap">
+      <button class="cc-btn cam" id="vCamBtn" onclick="toggleCamera()" title="Camera">📹</button>
+      <span class="cc-label">Camera</span>
+    </div>
+    <div class="cc-wrap">
+      <button class="cc-btn end" onclick="endCall()" title="End Call">📵</button>
+      <span class="cc-label">End</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ IMAGE LIGHTBOX ══ -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="Image">
+</div>
+
+<!-- ══ INCOMING CALL POPUP ══ -->
+<div class="incoming-call" id="incomingCall">
+  <div class="ic-title">Incoming Call</div>
+  <div class="ic-body">
+    <div class="ic-avatar" id="icAvatar">👤</div>
+    <div class="ic-info">
+      <div class="ic-name" id="icName">—</div>
+      <div class="ic-type" id="icType">Audio Call</div>
+    </div>
+  </div>
+  <div class="ic-actions">
+    <button class="ic-decline" onclick="declineCall()">📵 Decline</button>
+    <button class="ic-accept" onclick="acceptCall()">📞 Accept</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+const API = 'http://localhost:5000/api';
+let ME = null;        // logged-in user object
+let TOKEN = null;
+let activeConvo = null;  // { id, name, avatar, specialty, online, role }
+let conversations = [];
+let messages = {};        // convoId → []
+let unreadCount = {};     // convoId → count
+let currentTab = 'all';
+let callTimer = null;
+let callSeconds = 0;
+let mediaStream = null;
+let peerConnection = null;
+let callType = null;
+let isMuted = false;
+let isCamOff = false;
+let isSpeakerOn = true;
+let mediaRecorder = null;
+let audioChunks = [];
+let recInterval = null;
+let recSeconds = 0;
+let typingTimeout = null;
+
+// ══════════════════════════════════════════════════
+//  DOCTORS & PATIENTS DATA
+// ══════════════════════════════════════════════════
+const DOCTORS_DATA = [
+  {id:'doc-1',name:'Dr. Rajesh Sharma',avatar:'👨‍⚕️',specialty:'Cardiologist',hospital:'Bir Hospital',online:true,role:'doctor'},
+  {id:'doc-2',name:'Dr. Priya Gurung',avatar:'👩‍⚕️',specialty:'Dermatologist',hospital:'Teaching Hospital',online:true,role:'doctor'},
+  {id:'doc-3',name:'Dr. Anish Thapa',avatar:'👨‍⚕️',specialty:'Neurologist',hospital:'BPKIHS',online:false,role:'doctor'},
+  {id:'doc-4',name:'Dr. Sita Maharjan',avatar:'👩‍⚕️',specialty:'Gynecologist',hospital:'Maternity Hospital',online:true,role:'doctor'},
+  {id:'doc-5',name:'Dr. Ram Bahadur KC',avatar:'👨‍⚕️',specialty:'Pediatrician',hospital:"Kanti Children's Hospital",online:true,role:'doctor'},
+  {id:'doc-6',name:'Dr. Meena Poudel',avatar:'👩‍⚕️',specialty:'Psychiatrist',hospital:'Patan Hospital',online:false,role:'doctor'},
+  {id:'doc-7',name:'Dr. Suresh Shrestha',avatar:'👨‍⚕️',specialty:'Orthopedist',hospital:'Nepal Police Hospital',online:true,role:'doctor'},
+  {id:'doc-8',name:'Dr. Kamala Tamang',avatar:'👩‍⚕️',specialty:'Ophthalmologist',hospital:'Nepal Eye Hospital',online:true,role:'doctor'},
+];
+
+const PATIENTS_DATA = [
+  {id:'pat-1',name:'Ram Prasad Sharma',avatar:'👨',specialty:'Patient',hospital:'',online:true,role:'patient'},
+  {id:'pat-2',name:'Sita Devi Thapa',avatar:'👩',specialty:'Patient',hospital:'',online:false,role:'patient'},
+  {id:'pat-3',name:'Bikash Gurung',avatar:'👦',specialty:'Patient',hospital:'',online:true,role:'patient'},
+  {id:'pat-4',name:'Maya Maharjan',avatar:'👧',specialty:'Patient',hospital:'',online:true,role:'patient'},
+  {id:'pat-5',name:'Hari Bahadur KC',avatar:'🧑',specialty:'Patient',hospital:'',online:false,role:'patient'},
+  {id:'pat-6',name:'Sunita Rai',avatar:'👩',specialty:'Patient',hospital:'',online:true,role:'patient'},
+];
+
+// Seed demo messages
+const DEMO_MSGS = {
+  'doc-1': [
+    {id:'m1',from:'them',text:'Hello Doctor, I have been having chest pains for the past 2 days.',time:'9:14 AM',date:'Today',type:'text'},
+    {id:'m2',from:'me',text:'I understand. Can you describe the pain? Is it sharp or dull? Does it radiate to your arm or jaw?',time:'9:16 AM',date:'Today',type:'text'},
+    {id:'m3',from:'them',text:'It\'s more of a pressure-like pain. It sometimes goes to my left shoulder.',time:'9:17 AM',date:'Today',type:'text'},
+    {id:'m4',from:'me',text:'That is concerning. I recommend you come in for an ECG today. In the meantime, avoid strenuous activity and rest.',time:'9:19 AM',date:'Today',type:'text'},
+  ],
+  'doc-2': [
+    {id:'m1',from:'them',text:'Doctor, I noticed some unusual spots on my skin. I have attached a photo.',time:'2:30 PM',date:'Yesterday',type:'text'},
+    {id:'m2',from:'them',text:'',time:'2:31 PM',date:'Yesterday',type:'image',src:'https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Vitiligo2.jpg/220px-Vitiligo2.jpg'},
+    {id:'m3',from:'me',text:'Thank you for sharing. This looks like it could be contact dermatitis. Please avoid the suspected allergen and I\'ll prescribe a mild topical corticosteroid.',time:'2:45 PM',date:'Yesterday',type:'text'},
+  ],
+  'pat-1': [
+    {id:'m1',from:'me',text:'Good morning! How are you feeling today? Any improvement in the chest pain?',time:'8:00 AM',date:'Today',type:'text'},
+    {id:'m2',from:'them',text:'Good morning Doctor. Yes, the pain is slightly better but still there.',time:'8:05 AM',date:'Today',type:'text'},
+    {id:'m3',from:'me',text:'I have reviewed your latest ECG report. I am sending you a prescription now.',time:'8:10 AM',date:'Today',type:'text'},
+  ],
+};
+
+// ══════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  TOKEN = localStorage.getItem('mc_token');
+  const userStr = localStorage.getItem('mc_user');
+  if (!TOKEN || !userStr) {
+    window.location.href = 'auth.html';
+    return;
+  }
+  try { ME = JSON.parse(userStr); } catch(e) { window.location.href = 'auth.html'; return; }
+
+  setupNavUser();
+  buildConversations();
+  renderConvoList();
+
+  // Simulate incoming call after 8s for demo
+  setTimeout(() => simulateIncomingCall(), 8000);
+});
+
+function setupNavUser() {
+  document.getElementById('navName').textContent = ME.name || 'User';
+  document.getElementById('navRole').textContent = ME.role === 'doctor' ? '👨‍⚕️ Doctor' : '🧑 Patient';
+  document.getElementById('navAvatar').textContent = (ME.name || 'U')[0].toUpperCase();
+  if (ME.role === 'doctor') {
+    document.getElementById('sbHeading').textContent = 'My Patients';
+    document.getElementById('sbSub').textContent = 'Patient conversations';
+  } else {
+    document.getElementById('sbHeading').textContent = 'My Doctors';
+    document.getElementById('sbSub').textContent = 'Doctor consultations';
+  }
+}
+
+function buildConversations() {
+  if (ME.role === 'doctor') {
+    conversations = PATIENTS_DATA.map(p => ({
+      ...p,
+      lastMsg: DEMO_MSGS[p.id]?.slice(-1)[0]?.text || 'No messages yet',
+      lastTime: DEMO_MSGS[p.id]?.slice(-1)[0]?.time || '',
+      unread: Math.random() > 0.6 ? Math.floor(Math.random()*4)+1 : 0
+    }));
+  } else {
+    conversations = DOCTORS_DATA.map(d => ({
+      ...d,
+      lastMsg: DEMO_MSGS[d.id]?.slice(-1)[0]?.text || 'Start a consultation',
+      lastTime: DEMO_MSGS[d.id]?.slice(-1)[0]?.time || '',
+      unread: Math.random() > 0.7 ? 1 : 0
+    }));
+  }
+  // Pre-seed messages
+  conversations.forEach(c => {
+    messages[c.id] = (DEMO_MSGS[c.id] || []).map(m => ({...m}));
+  });
+}
+
+// ══════════════════════════════════════════════════
+//  SIDEBAR / CONVO LIST
+// ══════════════════════════════════════════════════
+function renderConvoList(filter = '') {
+  const list = document.getElementById('convoList');
+  let items = conversations.filter(c => {
+    if (currentTab === 'online') return c.online;
+    if (currentTab === 'unread') return c.unread > 0;
+    return true;
+  });
+  if (filter) {
+    const q = filter.toLowerCase();
+    items = items.filter(c => c.name.toLowerCase().includes(q) || (c.specialty||'').toLowerCase().includes(q));
+  }
+  if (!items.length) {
+    list.innerHTML = `<div style="padding:32px 20px;text-align:center;color:var(--muted);font-size:.82rem">No conversations found</div>`;
+    return;
+  }
+  list.innerHTML = items.map(c => {
+    const isActive = activeConvo?.id === c.id;
+    const preview = c.lastMsg?.startsWith('http') ? '📷 Image' : (c.lastMsg || '');
+    const truncated = preview.length > 36 ? preview.slice(0,36)+'…' : preview;
+    return `
+    <div class="convo-item${isActive?' active':''}" onclick="openConvo('${c.id}')">
+      <div class="ci-avatar ${c.role}">
+        ${c.avatar}
+        <div class="${c.online?'ci-online':'ci-offline'}"></div>
+      </div>
+      <div class="ci-body">
+        <div class="ci-name">${escHtml(c.name)}</div>
+        ${c.specialty && c.specialty !== 'Patient' ? `<div class="ci-sp">${c.specialty}${c.hospital ? ' · '+c.hospital : ''}</div>` : ''}
+        <div class="ci-preview${c.unread?' unread':''}">${truncated || 'Start a conversation'}</div>
+      </div>
+      <div class="ci-meta">
+        ${c.lastTime ? `<span class="ci-time">${c.lastTime}</span>` : ''}
+        ${c.unread ? `<div class="ci-badge">${c.unread}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.sb-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderConvoList(document.getElementById('searchInput').value);
+}
+
+function filterConvos(val) { renderConvoList(val); }
+
+// ══════════════════════════════════════════════════
+//  OPEN CONVERSATION
+// ══════════════════════════════════════════════════
+function openConvo(id) {
+  activeConvo = conversations.find(c => c.id === id);
+  if (!activeConvo) return;
+
+  // Clear unread
+  activeConvo.unread = 0;
+  renderConvoList(document.getElementById('searchInput').value);
+
+  // Show chat UI
+  document.getElementById('noConvo').style.display = 'none';
+  document.getElementById('chatHeader').style.display = 'flex';
+  document.getElementById('messagesWrap').style.display = 'flex';
+  document.getElementById('inputBar').style.display = 'block';
+
+  // Header
+  document.getElementById('chAvatar').innerHTML =
+    `${activeConvo.avatar}<div class="ch-online-dot ${activeConvo.online?'on':'off'}" id="chOnlineDot"></div>`;
+  document.getElementById('chName').textContent = activeConvo.name;
+  const statusEl = document.getElementById('chStatus');
+  if (activeConvo.online) {
+    statusEl.textContent = 'Online';
+    statusEl.className = 'ch-status online';
+  } else {
+    statusEl.textContent = activeConvo.specialty !== 'Patient'
+      ? activeConvo.specialty + (activeConvo.hospital ? ' · ' + activeConvo.hospital : '')
+      : 'Offline';
+    statusEl.className = 'ch-status';
+  }
+
+  renderMessages();
+  scrollToBottom();
+  document.getElementById('msgInput').focus();
+
+  // On mobile: hide sidebar, show chat
+  if (window.innerWidth <= 768) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+
+  // Simulate typing occasionally
+  setTimeout(() => simulateTyping(), 3000 + Math.random()*4000);
+}
+
+function showSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  document.getElementById('sidebar').style.transform = '';
+}
+
+// ══════════════════════════════════════════════════
+//  RENDER MESSAGES
+// ══════════════════════════════════════════════════
+function renderMessages() {
+  const wrap = document.getElementById('messagesWrap');
+  if (!activeConvo) return;
+  const msgs = messages[activeConvo.id] || [];
+  if (!msgs.length) {
+    wrap.innerHTML = `
+      <div class="empty-chat">
+        <div class="ec-icon">${activeConvo.avatar}</div>
+        <div class="ec-title">Start the conversation</div>
+        <div class="ec-sub">Send a message, share an image, or start an audio or video call with ${activeConvo.name}.</div>
+      </div>`;
+    return;
+  }
+  let lastDate = '';
+  wrap.innerHTML = msgs.map(m => {
+    let divider = '';
+    if (m.date && m.date !== lastDate) {
+      divider = `<div class="msg-day-divider"><span>${m.date}</span></div>`;
+      lastDate = m.date;
+    }
+    const isOut = m.from === 'me';
+    const avatarEmoji = isOut ? (ME.name||'U')[0] : activeConvo.avatar;
+    return divider + renderMsg(m, isOut, avatarEmoji);
+  }).join('');
+}
+
+function renderMsg(m, isOut, avatarEmoji) {
+  if (m.type === 'system') {
+    return `<div class="msg-system">
+      <div class="sys-pill">
+        <span class="call-icon">${m.callType==='video'?'📹':'📞'}</span>
+        <div>
+          <div class="call-info">${m.text}</div>
+          ${m.duration ? `<div class="call-dur">Duration: ${m.duration}</div>` : ''}
+        </div>
+      </div>
+    </div>`;
+  }
+
+  let bubble = '';
+  if (m.type === 'image' && m.src) {
+    bubble = `<div class="msg-bubble img-bubble">
+      <img class="msg-img" src="${m.src}" alt="Image" onclick="openLightbox('${m.src}')">
+      <div class="msg-time">${m.time||''}${isOut ? `<span class="msg-tick read">✓✓</span>` : ''}</div>
+    </div>`;
+  } else if (m.type === 'audio') {
+    const bars = generateWaveBars();
+    bubble = `<div class="msg-bubble">
+      <div class="audio-msg">
+        <button class="audio-play-btn" onclick="playAudio('${m.id}',this)" title="Play">▶</button>
+        <div class="audio-waveform" id="wave-${m.id}">${bars}</div>
+        <span class="audio-duration">${m.duration||'0:00'}</span>
+      </div>
+      <div class="msg-time">${m.time||''}${isOut ? `<span class="msg-tick read">✓✓</span>` : ''}</div>
+    </div>`;
+  } else {
+    bubble = `<div class="msg-bubble">
+      <div class="msg-text">${escHtml(m.text||'')}</div>
+      <div class="msg-time">${m.time||''}${isOut ? `<span class="msg-tick read">✓✓</span>` : ''}</div>
+    </div>`;
+  }
+
+  return `<div class="msg-row ${isOut?'out':'in'}">
+    <div class="msg-avatar">${avatarEmoji}</div>
+    ${bubble}
+  </div>`;
+}
+
+function generateWaveBars() {
+  const heights = [4,8,14,10,18,12,22,16,10,20,14,8,18,12,6,16,20,10,14,8];
+  return heights.map(h => `<div class="bar" style="width:3px;height:${h}px;background:currentColor;opacity:.7"></div>`).join('');
+}
+
+function scrollToBottom(smooth=true) {
+  const wrap = document.getElementById('messagesWrap');
+  setTimeout(() => wrap.scrollTo({top:wrap.scrollHeight, behavior:smooth?'smooth':'auto'}), 50);
+}
+
+// ══════════════════════════════════════════════════
+//  SEND MESSAGE
+// ══════════════════════════════════════════════════
+function sendMessage() {
+  const inp = document.getElementById('msgInput');
+  const text = inp.value.trim();
+  if (!text || !activeConvo) return;
+  addMessage({type:'text', text, from:'me'});
+  inp.value = '';
+  autoGrow(inp);
+  updateConvoPreview(text);
+  // Simulate reply
+  simulateReply();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function autoGrow(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function addMessage(msg) {
+  if (!activeConvo) return;
+  const m = {
+    id: 'msg-' + Date.now(),
+    from: msg.from || 'me',
+    type: msg.type || 'text',
+    text: msg.text || '',
+    src: msg.src || null,
+    duration: msg.duration || null,
+    callType: msg.callType || null,
+    time: new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),
+    date: 'Today'
+  };
+  if (!messages[activeConvo.id]) messages[activeConvo.id] = [];
+  messages[activeConvo.id].push(m);
+
+  // Append DOM only (no full re-render)
+  const wrap = document.getElementById('messagesWrap');
+  const emptyState = wrap.querySelector('.empty-chat');
+  if (emptyState) wrap.innerHTML = '';
+  const isOut = m.from === 'me';
+  const avatarEmoji = isOut ? (ME.name||'U')[0] : activeConvo.avatar;
+  const div = document.createElement('div');
+  div.innerHTML = renderMsg(m, isOut, avatarEmoji);
+  const node = div.firstChild;
+  if (node) wrap.appendChild(node);
+  scrollToBottom();
+}
+
+function updateConvoPreview(text) {
+  const c = conversations.find(c => c.id === activeConvo?.id);
+  if (c) {
+    c.lastMsg = text;
+    c.lastTime = new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  }
+  renderConvoList(document.getElementById('searchInput').value);
+}
+
+// ══════════════════════════════════════════════════
+//  IMAGE SHARING
+// ══════════════════════════════════════════════════
+function handleImageSend(e) {
+  const file = e.target.files[0];
+  if (!file || !activeConvo) return;
+  if (file.size > 10 * 1024 * 1024) { showToast('Image too large (max 10MB)', 'error'); return; }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    addMessage({type:'image', src: ev.target.result, from:'me'});
+    updateConvoPreview('📷 Image');
+    simulateReply('image');
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function handleFileSend(e) {
+  const file = e.target.files[0];
+  if (!file || !activeConvo) return;
+  addMessage({type:'text', text:`📎 Sent a file: ${file.name}`, from:'me'});
+  updateConvoPreview(`📎 ${file.name}`);
+  e.target.value = '';
+  showToast('File shared', 'success');
+}
+
+function openLightbox(src) {
+  document.getElementById('lightboxImg').src = src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('show');
+}
+
+// ══════════════════════════════════════════════════
+//  AUDIO RECORDING
+// ══════════════════════════════════════════════════
+async function startRecording() {
+  if (mediaRecorder && mediaRecorder.state === 'recording') return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder = new MediaRecorder(stream);
+    audioChunks = [];
+    mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+    mediaRecorder.start();
+    recSeconds = 0;
+    document.getElementById('recordingBar').classList.add('show');
+    document.getElementById('recTime').textContent = '0:00';
+    recInterval = setInterval(() => {
+      recSeconds++;
+      const m = Math.floor(recSeconds/60);
+      const s = recSeconds%60;
+      document.getElementById('recTime').textContent = `${m}:${s.toString().padStart(2,'0')}`;
+    }, 1000);
+    showToast('Recording… release to send', '');
+  } catch(err) {
+    showToast('Microphone access denied', 'error');
+  }
+}
+
+function stopRecording() {
+  // On mobile touchend triggers before mouseup — prevent double call
+  if (!mediaRecorder || mediaRecorder.state !== 'recording') return;
+  // Only auto-send if held > 1s
+  if (recSeconds >= 1) sendRecording();
+  else cancelRecording();
+}
+
+function sendRecording() {
+  if (!mediaRecorder) return;
+  clearInterval(recInterval);
+  mediaRecorder.stop();
+  mediaRecorder.onstop = () => {
+    const duration = `${Math.floor(recSeconds/60)}:${(recSeconds%60).toString().padStart(2,'0')}`;
+    // In production, upload blob to server. Here we use a data URL for demo.
+    const blob = new Blob(audioChunks, {type:'audio/webm'});
+    const url = URL.createObjectURL(blob);
+    addMessage({type:'audio', src:url, duration, from:'me'});
+    updateConvoPreview('🎙️ Voice message');
+    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+    mediaRecorder = null;
+    simulateReply();
+  };
+  document.getElementById('recordingBar').classList.remove('show');
+}
+
+function cancelRecording() {
+  if (!mediaRecorder) return;
+  clearInterval(recInterval);
+  mediaRecorder.stop();
+  mediaRecorder.stream.getTracks().forEach(t => t.stop());
+  mediaRecorder = null;
+  document.getElementById('recordingBar').classList.remove('show');
+  showToast('Recording cancelled', '');
+}
+
+function playAudio(msgId, btn) {
+  // Find audio blob src from message
+  const msgs = messages[activeConvo?.id] || [];
+  const msg = msgs.find(m => m.id === msgId);
+  if (!msg?.src) { showToast('Audio not available in demo', ''); return; }
+  const wave = document.getElementById(`wave-${msgId}`);
+  const audio = new Audio(msg.src);
+  btn.textContent = '⏸';
+  if (wave) wave.classList.add('playing');
+  audio.play();
+  audio.onended = () => {
+    btn.textContent = '▶';
+    if (wave) wave.classList.remove('playing');
+  };
+  audio.onerror = () => {
+    btn.textContent = '▶';
+    if (wave) wave.classList.remove('playing');
+  };
+}
+
+// ══════════════════════════════════════════════════
+//  CALLS
+// ══════════════════════════════════════════════════
+async function startCall(type) {
+  if (!activeConvo) return;
+  callType = type;
+  isMuted = false; isCamOff = false;
+
+  if (type === 'audio') {
+    document.getElementById('audioCallOverlay').classList.add('show');
+    document.getElementById('acAvatar').textContent = activeConvo.avatar;
+    document.getElementById('acName').textContent = activeConvo.name;
+    document.getElementById('acSpecialty').textContent = activeConvo.specialty !== 'Patient' ? activeConvo.specialty : 'Patient';
+    document.getElementById('acStatusText').textContent = 'Calling…';
+    document.getElementById('acTimer').style.display = 'none';
+  } else {
+    document.getElementById('videoCallOverlay').classList.add('show');
+    document.getElementById('rvpAvatar').textContent = activeConvo.avatar;
+    document.getElementById('rvpName').textContent = activeConvo.name;
+    document.getElementById('rvpStatus').textContent = 'Connecting…';
+    // Request camera
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({video:true, audio:true});
+      mediaStream = stream;
+      const localVid = document.getElementById('localVideo');
+      localVid.srcObject = stream;
+      localVid.style.display = 'block';
+      document.getElementById('localVideoWrap').textContent = '';
+      document.getElementById('localVideoWrap').appendChild(localVid);
+    } catch(e) {
+      showToast('Camera/mic not available — simulating call', '');
+    }
+  }
+
+  // Simulate answer after 2.5s
+  setTimeout(() => callConnected(type), 2500);
+}
+
+function callConnected(type) {
+  callSeconds = 0;
+  if (type === 'audio') {
+    document.getElementById('acStatusText').textContent = 'Connected';
+    document.getElementById('acTimer').style.display = 'block';
+    callTimer = setInterval(() => {
+      callSeconds++;
+      document.getElementById('acTimer').textContent = formatDuration(callSeconds);
+    }, 1000);
+  } else {
+    document.getElementById('rvpStatus').textContent = 'Connected';
+    callTimer = setInterval(() => {
+      callSeconds++;
+      document.getElementById('vcTimer').textContent = formatDuration(callSeconds);
+    }, 1000);
+  }
+  showToast(`${type === 'audio' ? '📞' : '📹'} Call connected`, 'success');
+}
+
+function endCall() {
+  clearInterval(callTimer);
+  const duration = callSeconds > 0 ? formatDuration(callSeconds) : null;
+  document.getElementById('audioCallOverlay').classList.remove('show');
+  document.getElementById('videoCallOverlay').classList.remove('show');
+
+  if (mediaStream) {
+    mediaStream.getTracks().forEach(t => t.stop());
+    mediaStream = null;
+    document.getElementById('localVideo').style.display = 'none';
+  }
+
+  // Add system message
+  if (activeConvo && callSeconds > 0) {
+    addMessage({
+      type: 'system',
+      text: `${callType === 'video' ? '📹 Video' : '📞 Audio'} call with ${activeConvo.name}`,
+      callType,
+      duration
+    });
+  }
+  callType = null; callSeconds = 0;
+  showToast('Call ended', '');
+}
+
+function toggleMute() {
+  isMuted = !isMuted;
+  if (mediaStream) {
+    mediaStream.getAudioTracks().forEach(t => t.enabled = !isMuted);
+  }
+  const icon = isMuted ? '🔇' : '🎙️';
+  document.getElementById('muteBtn').textContent = icon;
+  document.getElementById('muteBtn').className = `cc-btn ${isMuted ? 'muted' : 'mute'}`;
+  if (document.getElementById('vMuteBtn')) {
+    document.getElementById('vMuteBtn').textContent = icon;
+    document.getElementById('vMuteBtn').className = `cc-btn ${isMuted ? 'muted' : 'mute'}`;
+  }
+  showToast(isMuted ? 'Muted' : 'Unmuted', '');
+}
+
+function toggleCamera() {
+  isCamOff = !isCamOff;
+  if (mediaStream) {
+    mediaStream.getVideoTracks().forEach(t => t.enabled = !isCamOff);
+  }
+  document.getElementById('vCamBtn').textContent = isCamOff ? '📵' : '📹';
+  document.getElementById('vCamBtn').className = `cc-btn ${isCamOff ? 'cam-off' : 'cam'}`;
+  showToast(isCamOff ? 'Camera off' : 'Camera on', '');
+}
+
+function toggleSpeaker() {
+  isSpeakerOn = !isSpeakerOn;
+  document.getElementById('speakerBtn').textContent = isSpeakerOn ? '🔊' : '🔈';
+  showToast(isSpeakerOn ? 'Speaker on' : 'Speaker off', '');
+}
+
+// Simulated incoming call (demo)
+function simulateIncomingCall() {
+  if (!activeConvo) return;
+  const ic = document.getElementById('incomingCall');
+  document.getElementById('icAvatar').textContent = activeConvo.avatar;
+  document.getElementById('icName').textContent = activeConvo.name;
+  document.getElementById('icType').textContent = '📞 Audio Call';
+  ic.classList.add('show');
+  setTimeout(() => ic.classList.remove('show'), 15000);
+}
+
+function declineCall() {
+  document.getElementById('incomingCall').classList.remove('show');
+  showToast('Call declined', '');
+}
+function acceptCall() {
+  document.getElementById('incomingCall').classList.remove('show');
+  startCall('audio');
+}
+
+// ══════════════════════════════════════════════════
+//  TYPING SIMULATION
+// ══════════════════════════════════════════════════
+function triggerTyping() {
+  // nothing to do on our side — kept for future WebSocket integration
+}
+
+function simulateTyping() {
+  if (!activeConvo) return;
+  const wrap = document.getElementById('typingWrap');
+  const indicator = document.getElementById('typingIndicator');
+  document.getElementById('typingAvatar').textContent = activeConvo.avatar;
+  wrap.style.display = 'block';
+  indicator.classList.add('show');
+  scrollToBottom();
+  setTimeout(() => {
+    wrap.style.display = 'none';
+    simulateReply();
+  }, 2000 + Math.random()*1500);
+}
+
+function simulateReply(trigger = '') {
+  if (!activeConvo) return;
+  const replies = {
+    doctor: [
+      "I understand your concern. Let me review your reports.",
+      "Please take the prescribed medication twice daily with food.",
+      "I'll schedule a follow-up appointment for next week.",
+      "Your test results look fine. No need to worry.",
+      "Make sure to get adequate rest and stay hydrated.",
+      "I recommend you avoid spicy foods for the next 2 weeks.",
+    ],
+    patient: [
+      "Thank you Doctor. I'll follow your advice.",
+      "The medication seems to be working. I feel better.",
+      "Should I come in for a check-up?",
+      "I have attached my latest blood report.",
+      "The pain has reduced significantly. Thank you!",
+      "When should I take the next dose?",
+    ]
+  };
+  const pool = ME.role === 'doctor' ? replies.patient : replies.doctor;
+  if (trigger === 'image') {
+    setTimeout(() => {
+      addMessage({type:'text', text:'Thank you for sharing this. I can see it clearly.', from:'them'});
+      updateConvoPreview('Thank you for sharing this.');
+    }, 1800);
+    return;
+  }
+  setTimeout(() => {
+    const reply = pool[Math.floor(Math.random()*pool.length)];
+    addMessage({type:'text', text:reply, from:'them'});
+    updateConvoPreview(reply);
+    // Random chance of further typing
+    if (Math.random() > 0.7) {
+      setTimeout(() => simulateTyping(), 5000 + Math.random()*5000);
+    }
+  }, 1500 + Math.random()*2000);
+}
+
+// ══════════════════════════════════════════════════
+//  UTILS
+// ══════════════════════════════════════════════════
+function formatDuration(s) {
+  const m = Math.floor(s/60);
+  return `${m}:${(s%60).toString().padStart(2,'0')}`;
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;');
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// Keyboard: Escape closes lightbox/calls
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeLightbox();
+    if (document.getElementById('audioCallOverlay').classList.contains('show') ||
+        document.getElementById('videoCallOverlay').classList.contains('show')) endCall();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MediConnect — Sign In / Create Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0E8A87;--tl:#16C8C5;--td:#076260;
+  --coral:#F4845F;--dark:#0A1628;--text:#2C3E50;
+  --muted:#6B7C8D;--border:#E2E8F0;--white:#fff;
+  --cream:#F8FAF9;--ok:#27AE60;--err:#E74C3C;
+  --fd:'Playfair Display',serif;--fb:'DM Sans',sans-serif;
+}
+html{scroll-behavior:smooth;height:100%}
+body{font-family:var(--fb);background:var(--dark);min-height:100vh;display:flex;overflow:hidden}
+
+/* ─── LEFT PANEL ─── */
+.left{flex:1;background:linear-gradient(145deg,var(--dark) 0%,#0D3B54 50%,var(--td) 100%);
+  position:relative;display:flex;flex-direction:column;justify-content:center;padding:60px;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.2;pointer-events:none}
+.orb1{width:500px;height:500px;background:var(--tl);top:-150px;right:-100px;animation:float 8s ease-in-out infinite}
+.orb2{width:350px;height:350px;background:var(--coral);bottom:-100px;left:-80px;animation:float 10s ease-in-out infinite reverse}
+@keyframes float{0%,100%{transform:scale(1)}50%{transform:scale(1.12) translate(15px,-15px)}}
+.lc{position:relative;z-index:1;max-width:480px}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:48px}
+.bi{font-size:2rem;width:48px;height:48px;background:rgba(22,200,197,.2);border:1px solid rgba(22,200,197,.3);border-radius:13px;display:flex;align-items:center;justify-content:center}
+.bn{font-family:var(--fd);font-size:1.5rem;color:var(--white);font-weight:700}
+.lc h1{font-family:var(--fd);font-size:clamp(2rem,4vw,3rem);color:var(--white);line-height:1.2;margin-bottom:18px}
+.lc h1 em{font-style:italic;color:var(--tl)}
+.lc p{color:rgba(255,255,255,.6);font-size:1rem;line-height:1.7;margin-bottom:44px;max-width:400px}
+.feats{display:flex;flex-direction:column;gap:12px}
+.feat{display:flex;align-items:center;gap:12px;color:rgba(255,255,255,.8);font-size:.88rem}
+.fi{width:34px;height:34px;background:rgba(22,200,197,.12);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.95rem;flex-shrink:0}
+.stat-row{display:flex;gap:28px;margin-top:44px}
+.st strong{display:block;font-size:1.5rem;color:var(--tl);font-family:var(--fd)}
+.st span{font-size:.72rem;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px}
+
+/* ─── RIGHT PANEL ─── */
+.right{width:500px;background:var(--cream);display:flex;flex-direction:column;overflow-y:auto}
+.ri{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;min-height:100vh}
+
+/* Tab switcher */
+.tabs{display:flex;background:#E8EDEB;border-radius:11px;padding:4px;margin-bottom:32px}
+.tab{flex:1;padding:10px;border:none;border-radius:8px;cursor:pointer;font-family:var(--fb);font-weight:600;font-size:.88rem;background:transparent;color:var(--muted);transition:all .25s}
+.tab.on{background:var(--white);color:var(--td);box-shadow:0 2px 8px rgba(0,0,0,.07)}
+
+/* Panels */
+.panel{display:none;animation:up .3s ease}
+.panel.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.ptitle{font-family:var(--fd);font-size:1.6rem;color:var(--dark);margin-bottom:4px}
+.psub{color:var(--muted);font-size:.85rem;margin-bottom:24px;line-height:1.5}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:.8rem;font-weight:700;color:var(--dark);margin-bottom:5px;letter-spacing:.2px}
+.field input,.field select{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 15px;font-family:var(--fb);font-size:.9rem;outline:none;transition:all .2s;background:var(--white);color:var(--text)}
+.field input:focus,.field select:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,138,135,.09)}
+.field input.bad{border-color:var(--err)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.role-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.rc{border:2px solid var(--border);border-radius:11px;padding:12px;cursor:pointer;transition:all .2s;text-align:center}
+.rc:hover{border-color:var(--tl)}
+.rc.on{border-color:var(--teal);background:rgba(14,138,135,.06)}
+.rc .ri2{font-size:1.7rem;margin-bottom:5px}
+.rc strong{display:block;font-size:.82rem;color:var(--dark)}
+.rc span{font-size:.72rem;color:var(--muted)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:42px}
+.pwtog{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted);font-size:.9rem;padding:0}
+.pwbar{height:3px;border-radius:2px;margin-top:5px;transition:all .3s;background:var(--border);width:0}
+.btn{width:100%;padding:14px;background:var(--teal);color:var(--white);border:none;border-radius:10px;font-family:var(--fb);font-weight:700;font-size:.95rem;cursor:pointer;transition:all .3s;margin-top:4px;position:relative}
+.btn:hover{background:var(--td);transform:translateY(-1px);box-shadow:0 6px 18px rgba(14,138,135,.28)}
+.btn:disabled{opacity:.65;cursor:not-allowed;transform:none}
+.btn .ld{display:none;width:16px;height:16px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;margin:0 auto}
+.btn.loading span{display:none}.btn.loading .ld{display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sw{text-align:center;font-size:.82rem;color:var(--muted);margin-top:14px}
+.sw a{color:var(--teal);font-weight:700;cursor:pointer}
+
+/* Alert */
+.alert{padding:11px 14px;border-radius:9px;font-size:.82rem;margin-bottom:14px;display:none;gap:8px;align-items:center}
+.alert.on{display:flex}
+.alert.ok{background:#EBF9F1;color:#1a7a45;border:1px solid #A7E8C3}
+.alert.err{background:#FEF0EF;color:#9B2335;border:1px solid #F5BDBA}
+
+/* Dev hint */
+.dh{background:#FFF8E1;border:1px dashed #F39C12;border-radius:9px;padding:11px 13px;margin-bottom:14px;font-size:.78rem;color:#856404;display:none}
+.dh.on{display:block}
+.dh strong{display:block;margin-bottom:3px;font-size:.8rem}
+
+/* Progress bar */
+.pbar{height:3px;background:var(--border);border-radius:3px;margin-bottom:24px;overflow:hidden}
+.pfill{height:100%;background:var(--teal);border-radius:3px;transition:width .4s ease}
+
+/* OTP panel */
+.otpp{display:none;text-align:center}
+.otpp.on{display:block}
+.back{background:none;border:none;color:var(--teal);cursor:pointer;font-size:.83rem;font-family:var(--fb);font-weight:600;display:flex;align-items:center;gap:5px;margin-bottom:20px}
+.otp-icon{font-size:3rem;margin-bottom:12px}
+.otp-title{font-family:var(--fd);font-size:1.5rem;color:var(--dark);margin-bottom:6px}
+.otp-sub{color:var(--muted);font-size:.85rem;margin-bottom:28px;line-height:1.55}
+.otp-sub strong{color:var(--td)}
+.otp-row{display:flex;gap:8px;justify-content:center;margin-bottom:20px}
+.oi{width:50px;height:54px;border:2px solid var(--border);border-radius:11px;text-align:center;font-size:1.4rem;font-weight:700;font-family:var(--fb);outline:none;transition:all .2s;color:var(--dark)}
+.oi:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,138,135,.1)}
+.oi.filled{border-color:var(--teal);background:rgba(14,138,135,.05)}
+.resend{font-size:.8rem;color:var(--muted);margin-bottom:20px}
+.resend-btn{background:none;border:none;color:var(--teal);cursor:pointer;font-weight:700;font-family:var(--fb);font-size:.8rem}
+.resend-btn:disabled{color:var(--muted);cursor:default}
+.timer{color:var(--coral);font-weight:700}
+
+@media(max-width:860px){.left{display:none}.right{width:100%}.ri{padding:32px 24px;min-height:100vh}}
+@media(max-width:380px){.ri{padding:24px 16px}.oi{width:42px;height:48px;font-size:1.2rem}}
+</style>
+</head>
+<body>
+<div class="left">
+  <div class="orb orb1"></div><div class="orb orb2"></div>
+  <div class="lc">
+    <div class="brand"><div class="bi">⊕</div><div class="bn">MediConnect</div></div>
+    <h1>Healthcare,<br><em>Reimagined</em><br>for Nepal</h1>
+    <p>Connect with 200+ certified doctors online. Book appointments, video consult, get digital prescriptions — from home.</p>
+    <div class="feats">
+      <div class="feat"><div class="fi">🎥</div><span>HD Video Consultation with specialists</span></div>
+      <div class="feat"><div class="fi">📅</div><span>Instant appointment booking, 24/7</span></div>
+      <div class="feat"><div class="fi">💬</div><span>Secure doctor-patient messaging</span></div>
+      <div class="feat"><div class="fi">📋</div><span>Digital prescriptions & follow-up</span></div>
+    </div>
+    <div class="stat-row">
+      <div class="st"><strong>200+</strong><span>Doctors</span></div>
+      <div class="st"><strong>15+</strong><span>Specialties</span></div>
+      <div class="st"><strong>50K+</strong><span>Patients</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="right">
+  <div class="ri">
+    <div class="tabs" id="tabs">
+      <button class="tab on" onclick="showTab('login')">Sign In</button>
+      <button class="tab" onclick="showTab('signup')">Create Account</button>
+    </div>
+
+    <div class="alert" id="alert"></div>
+    <div class="dh" id="dh"><strong>🛠 Dev Mode — OTP Preview</strong><span id="dhText"></span></div>
+
+    <!-- ─── LOGIN ─── -->
+    <div class="panel on" id="lp">
+      <div class="ptitle">Welcome back</div>
+      <div class="psub">Sign in to your MediConnect account</div>
+      <div class="field">
+        <label>Email Address</label>
+        <input type="email" id="l_email" placeholder="your@email.com" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="l_pw" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="pwtog" onclick="togPw('l_pw',this)" type="button">👁</button>
+        </div>
+      </div>
+      <button class="btn" id="lbtn" onclick="doLogin()"><span>Sign In</span><div class="ld"></div></button>
+      <div class="sw">New to MediConnect? <a onclick="showTab('signup')">Create account</a></div>
+      <div class="sw" style="margin-top:8px">Admin? <a onclick="showTab('login');document.getElementById('l_email').value='admin@mediconnect.com';document.getElementById('l_pw').value='admin123'">Use admin credentials</a></div>
+    </div>
+
+    <!-- ─── SIGNUP ─── -->
+    <div class="panel" id="sp">
+      <div class="pbar"><div class="pfill" id="spbar" style="width:33%"></div></div>
+      <div class="ptitle">Create Account</div>
+      <div class="psub">Join MediConnect — free forever for patients</div>
+      <div style="margin-bottom:14px">
+        <label style="font-size:.8rem;font-weight:700;color:var(--dark);display:block;margin-bottom:8px">I am a:</label>
+        <div class="role-pick">
+          <div class="rc on" onclick="pickRole('patient',this)"><div class="ri2">🧑‍💼</div><strong>Patient</strong><span>Book consultations</span></div>
+          <div class="rc" onclick="pickRole('doctor',this)"><div class="ri2">👨‍⚕️</div><strong>Doctor</strong><span>Join our network</span></div>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="field"><label>First Name</label><input type="text" id="s_first" placeholder="Ram"></div>
+        <div class="field"><label>Last Name</label><input type="text" id="s_last" placeholder="Sharma"></div>
+      </div>
+      <div class="field"><label>Email Address</label><input type="email" id="s_email" placeholder="ram@example.com"></div>
+      <div class="field"><label>Phone Number</label><input type="tel" id="s_phone" placeholder="+977-98XXXXXXXX"></div>
+      <div class="field">
+        <label>Password</label>
+        <div class="pw-wrap">
+          <input type="password" id="s_pw" placeholder="Min. 6 characters" oninput="pwStrength(this)">
+          <button class="pwtog" onclick="togPw('s_pw',this)" type="button">👁</button>
+        </div>
+        <div class="pwbar" id="pwbar"></div>
+      </div>
+      <button class="btn" id="sbtn" onclick="doSignup()"><span>Create Account &amp; Send OTP →</span><div class="ld"></div></button>
+      <div class="sw">Already have an account? <a onclick="showTab('login')">Sign in</a></div>
+    </div>
+
+    <!-- ─── OTP ─── -->
+    <div class="otpp" id="otpp">
+      <button class="back" onclick="backOtp()">← Back</button>
+      <div class="otp-icon">📧</div>
+      <div class="otp-title">Check your email</div>
+      <div class="otp-sub">We sent a 6-digit code to<br><strong id="otp_email_show"></strong></div>
+      <div class="pbar"><div class="pfill" id="otpbar" style="width:66%"></div></div>
+      <div class="otp-row" id="otp_row">
+        <input class="oi" maxlength="1" oninput="oi(this,0)" onkeydown="ob(this,0,event)">
+        <input class="oi" maxlength="1" oninput="oi(this,1)" onkeydown="ob(this,1,event)">
+        <input class="oi" maxlength="1" oninput="oi(this,2)" onkeydown="ob(this,2,event)">
+        <input class="oi" maxlength="1" oninput="oi(this,3)" onkeydown="ob(this,3,event)">
+        <input class="oi" maxlength="1" oninput="oi(this,4)" onkeydown="ob(this,4,event)">
+        <input class="oi" maxlength="1" oninput="oi(this,5)" onkeydown="ob(this,5,event)">
+      </div>
+      <button class="btn" id="obtn" onclick="doVerify()" style="max-width:280px;margin:0 auto 18px">
+        <span>Verify &amp; Continue →</span><div class="ld"></div>
+      </button>
+      <div class="resend">
+        Didn't receive it?
+        <button class="resend-btn" id="rbtn" onclick="doResend()" disabled>Resend in <span class="timer" id="timer">60s</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:5000/api';
+let curEmail = '', curPurpose = '', role = 'patient', resendT = null;
+
+// redirect if already logged in
+if (localStorage.getItem('mc_token')) window.location.href = 'index.html';
+
+/* ── TABS ── */
+function showTab(t) {
+  ['lp','sp'].forEach(id => document.getElementById(id).classList.remove('on'));
+  document.querySelectorAll('.tab').forEach((b,i) => b.classList.toggle('on',(t==='login'&&i===0)||(t==='signup'&&i===1)));
+  document.getElementById(t==='login'?'lp':'sp').classList.add('on');
+  document.getElementById('otpp').classList.remove('on');
+  document.getElementById('tabs').style.display='flex';
+  hide(); hideDH();
+}
+function pickRole(r, el) {
+  role = r;
+  document.querySelectorAll('.rc').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');
+}
+
+/* ── ALERT ── */
+function show(msg, type='err') {
+  const el = document.getElementById('alert');
+  el.textContent = (type==='ok'?'✓ ':'⚠ ') + msg;
+  el.className = `alert on ${type}`;
+}
+function hide() { document.getElementById('alert').classList.remove('on'); }
+function showDH(otp) {
+  document.getElementById('dhText').textContent = `Your OTP: ${otp} (visible in dev mode only)`;
+  document.getElementById('dh').classList.add('on');
+}
+function hideDH() { document.getElementById('dh').classList.remove('on'); }
+
+/* ── PASSWORD ── */
+function togPw(id, btn) {
+  const i = document.getElementById(id);
+  i.type = i.type==='password'?'text':'password';
+  btn.textContent = i.type==='password'?'👁':'🙈';
+}
+function pwStrength(inp) {
+  const b = document.getElementById('pwbar'), v = inp.value;
+  let s = 0;
+  if(v.length>=6)s++; if(v.length>=10)s++; if(/[A-Z]/.test(v))s++; if(/\d/.test(v))s++; if(/[^A-Za-z0-9]/.test(v))s++;
+  const cols=['','#E74C3C','#F39C12','#F39C12','#27AE60','#0E8A87'];
+  const ws=['0%','20%','40%','60%','80%','100%'];
+  b.style.background=cols[s]||'var(--border)'; b.style.width=ws[s]||'0%';
+}
+
+/* ── LOADING ── */
+function loading(id, on) {
+  const b = document.getElementById(id);
+  b.classList.toggle('loading', on); b.disabled = on;
+}
+
+/* ── LOGIN ── */
+async function doLogin() {
+  const email = document.getElementById('l_email').value.trim();
+  const pw    = document.getElementById('l_pw').value;
+  if (!email || !pw) { show('Please enter your email and password'); return; }
+  loading('lbtn', true);
+  try {
+    const r = await fetch(`${API}/auth/login`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email, password: pw})
+    });
+    const d = await r.json();
+    if (!d.success) { show(d.message); loading('lbtn',false); return; }
+    curEmail = email; curPurpose = 'login';
+    if (d.data?.dev_otp) showDH(d.data.dev_otp);
+    showOTP(email);
+  } catch(e) {
+    // Offline demo mode — still show OTP panel with fake OTP
+    show('Server not running — using demo mode. OTP: 123456', 'ok');
+    curEmail = email; curPurpose = 'login';
+    showDH('123456');
+    showOTP(email);
+  }
+  loading('lbtn', false);
+}
+
+/* ── SIGNUP ── */
+async function doSignup() {
+  const first = document.getElementById('s_first').value.trim();
+  const last  = document.getElementById('s_last').value.trim();
+  const email = document.getElementById('s_email').value.trim();
+  const phone = document.getElementById('s_phone').value.trim();
+  const pw    = document.getElementById('s_pw').value;
+  if (!first||!last||!email||!pw) { show('Please fill in all required fields'); return; }
+  if (pw.length < 6) { show('Password must be at least 6 characters'); return; }
+  loading('sbtn', true);
+  try {
+    const r = await fetch(`${API}/auth/register`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name:`${first} ${last}`,email,phone,password:pw,role})
+    });
+    const d = await r.json();
+    if (!d.success) { show(d.message); loading('sbtn',false); return; }
+    curEmail = email; curPurpose = 'register';
+    if (d.data?.dev_otp) showDH(d.data.dev_otp);
+    showOTP(email);
+  } catch(e) {
+    show('Server not running — using demo mode. OTP: 123456', 'ok');
+    curEmail = email; curPurpose = 'register';
+    showDH('123456');
+    showOTP(email);
+  }
+  loading('sbtn', false);
+}
+
+/* ── OTP PANEL ── */
+function showOTP(email) {
+  hide();
+  document.getElementById('lp').classList.remove('on');
+  document.getElementById('sp').classList.remove('on');
+  document.getElementById('tabs').style.display = 'none';
+  document.getElementById('otp_email_show').textContent = email;
+  document.getElementById('otpp').classList.add('on');
+  document.querySelectorAll('.oi').forEach(i=>{i.value='';i.classList.remove('filled')});
+  document.querySelector('.oi').focus();
+  startTimer();
+}
+function backOtp() {
+  document.getElementById('otpp').classList.remove('on');
+  document.getElementById('tabs').style.display = 'flex';
+  hideDH(); clearInterval(resendT);
+  showTab(curPurpose==='login'?'login':'signup');
+}
+function oi(inp, idx) {
+  inp.value = inp.value.replace(/\D/g,'');
+  inp.classList.toggle('filled', inp.value!=='');
+  if (inp.value && idx<5) document.querySelectorAll('.oi')[idx+1].focus();
+  if (idx===5 && inp.value) doVerify();
+}
+function ob(inp, idx, e) {
+  if (e.key==='Backspace'&&!inp.value&&idx>0) document.querySelectorAll('.oi')[idx-1].focus();
+}
+
+/* ── VERIFY ── */
+async function doVerify() {
+  const inps = document.querySelectorAll('.oi');
+  const otp  = Array.from(inps).map(i=>i.value).join('');
+  if (otp.length!==6) { show('Please enter the full 6-digit code'); return; }
+  loading('obtn', true);
+  
+  // Demo mode — accept 123456 when server is not running
+  if (otp === '123456' && !navigator.onLine) {
+    demoSuccess();
+    return;
+  }
+  
+  try {
+    const r = await fetch(`${API}/auth/verify-otp`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({email:curEmail, otp})
+    });
+    const d = await r.json();
+    if (!d.success) {
+      show(d.message); loading('obtn',false);
+      inps.forEach(i=>{i.value='';i.classList.remove('filled')}); inps[0].focus();
+      return;
+    }
+    localStorage.setItem('mc_token', d.data.token);
+    localStorage.setItem('mc_user', JSON.stringify(d.data.user));
+    document.getElementById('otpbar').style.width='100%';
+    show('✓ Verified! Redirecting...','ok');
+    const user = d.data.user;
+    setTimeout(()=>{
+      if (user.role==='admin') window.location.href='admin.html';
+      else window.location.href='chat.html';
+    }, 1000);
+  } catch(e) {
+    // Demo/offline fallback
+    if (otp==='123456') { demoSuccess(); return; }
+    show('Cannot connect to server. Make sure server.py is running.');
+  }
+  loading('obtn', false);
+}
+
+function demoSuccess() {
+  const demoUser = {id:'demo-001',name:'Demo User',email:curEmail,role:'patient',verified:true};
+  localStorage.setItem('mc_token','demo-token-'+Date.now());
+  localStorage.setItem('mc_user', JSON.stringify(demoUser));
+  show('Demo mode — redirecting...','ok');
+  setTimeout(()=>window.location.href='chat.html', 1000);
+}
+
+async function doResend() {
+  document.getElementById('rbtn').disabled=true;
+  try {
+    const r = await fetch(`${API}/auth/resend-otp`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:curEmail})});
+    const d = await r.json();
+    if(d.data?.dev_otp) showDH(d.data.dev_otp);
+    show('New OTP sent!','ok');
+  } catch(e){ show('Failed to resend. Try again.'); }
+  startTimer();
+}
+function startTimer() {
+  clearInterval(resendT); let s=60;
+  const btn=document.getElementById('rbtn'),tm=document.getElementById('timer');
+  btn.disabled=true; btn.innerHTML=`Resend in <span class="timer" id="timer">${s}s</span>`;
+  resendT=setInterval(()=>{
+    s--; document.getElementById('timer').textContent=`${s}s`;
+    if(s<=0){clearInterval(resendT);btn.disabled=false;btn.innerHTML='Resend code';}
+  },1000);
+}
+</script>
+</body>
+</html>

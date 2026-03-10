@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediConnect — AI Medical Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0E8A87;--teal-light:#16C8C5;--teal-dark:#076260;
+  --coral:#F4845F;--gold:#F39C12;--violet:#8B5CF6;--emerald:#10B981;
+  --dark:#0A1628;--dark2:#1A2940;--text:#2C3E50;--muted:#6B7C8D;
+  --border:#E2E8F0;--white:#fff;--cream:#F8FAF9;--success:#27AE60;
+  --danger:#E74C3C;--warning:#F39C12;
+  --font-d:'Playfair Display',serif;--font-b:'DM Sans',sans-serif;
+  --r:14px;--shadow:0 4px 24px rgba(14,138,135,.12);--shadow-lg:0 12px 48px rgba(14,138,135,.2);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--cream);color:var(--text);min-height:100vh}
+
+/* ── NAV ── */
+.nav{position:sticky;top:0;z-index:100;background:rgba(255,255,255,.95);backdrop-filter:blur(20px);border-bottom:1px solid rgba(14,138,135,.1);box-shadow:0 2px 20px rgba(0,0,0,.06)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;align-items:center;gap:20px;height:66px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-d);font-size:1.3rem;font-weight:700;color:var(--teal-dark)}
+.logo-icon{font-size:1.5rem}
+.nav-badge{background:linear-gradient(135deg,var(--teal),var(--violet));color:white;font-size:.65rem;font-weight:800;padding:3px 10px;border-radius:20px;letter-spacing:.5px;display:flex;align-items:center;gap:4px}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.back-link{text-decoration:none;color:var(--teal);font-weight:600;font-size:.88rem;display:flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;background:rgba(14,138,135,.07);transition:all .2s}
+.back-link:hover{background:rgba(14,138,135,.14)}
+.doc-pill{display:flex;align-items:center;gap:8px;padding:6px 14px;background:rgba(14,138,135,.07);border-radius:20px;font-size:.82rem;font-weight:600;color:var(--teal-dark)}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,var(--dark) 0%,#0D2137 50%,#0A3040 100%);padding:52px 24px 48px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60px;right:-80px;width:400px;height:400px;background:radial-gradient(circle,rgba(14,138,135,.25) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-80px;left:-60px;width:300px;height:300px;background:radial-gradient(circle,rgba(139,92,246,.15) 0%,transparent 70%);border-radius:50%;pointer-events:none}
+.hero-inner{max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(14,138,135,.2);border:1px solid rgba(22,200,197,.3);color:var(--teal-light);font-size:.75rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.hero-tag .dot{width:7px;height:7px;background:var(--teal-light);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+.hero h1{font-family:var(--font-d);font-size:2.4rem;color:white;line-height:1.2;margin-bottom:12px}
+.hero h1 span{color:var(--teal-light)}
+.hero p{font-size:1rem;color:rgba(255,255,255,.65);max-width:580px;line-height:1.65}
+.hero-stats{display:flex;gap:24px;margin-top:28px;flex-wrap:wrap}
+.hs{text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 20px}
+.hs-num{font-family:var(--font-d);font-size:1.5rem;color:white;font-weight:700}
+.hs-label{font-size:.72rem;color:rgba(255,255,255,.5);margin-top:2px;letter-spacing:.5px}
+
+/* ── MAIN LAYOUT ── */
+.main{max-width:1200px;margin:0 auto;padding:40px 24px;display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:start}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+
+/* ── UPLOAD CARD ── */
+.card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.card-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0}
+.card-icon.teal{background:rgba(14,138,135,.1)}
+.card-icon.violet{background:rgba(139,92,246,.1)}
+.card-icon.gold{background:rgba(243,156,18,.1)}
+.card-title{font-size:1rem;font-weight:700;color:var(--dark)}
+.card-sub{font-size:.78rem;color:var(--muted);margin-top:2px}
+.card-body{padding:24px}
+
+/* ── UPLOAD ZONE ── */
+.upload-zone{border:2px dashed var(--border);border-radius:12px;padding:40px 24px;text-align:center;cursor:pointer;transition:all .3s;background:var(--cream);position:relative;overflow:hidden}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--teal);background:rgba(14,138,135,.04)}
+.upload-zone.has-file{border-style:solid;border-color:var(--teal);background:rgba(14,138,135,.04)}
+.uz-icon{font-size:3rem;margin-bottom:12px;display:block}
+.uz-title{font-size:1rem;font-weight:700;color:var(--dark);margin-bottom:6px}
+.uz-sub{font-size:.82rem;color:var(--muted);line-height:1.5}
+.uz-types{display:flex;gap:6px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.uz-type{font-size:.68rem;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.4px}
+.uz-type.img{background:rgba(14,138,135,.1);color:var(--teal-dark)}
+.uz-type.pdf{background:rgba(244,132,95,.1);color:#9A3412}
+#fileInput{display:none}
+
+/* ── FILE PREVIEW ── */
+.file-preview{display:none;margin-top:16px;padding:14px;background:white;border-radius:10px;border:1px solid var(--border)}
+.fp-img{width:100%;max-height:260px;object-fit:contain;border-radius:8px;display:block}
+.fp-info{display:flex;align-items:center;gap:10px;margin-top:10px}
+.fp-icon{font-size:1.4rem}
+.fp-name{font-size:.85rem;font-weight:600;color:var(--dark);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fp-size{font-size:.72rem;color:var(--muted)}
+.fp-clear{background:transparent;border:none;color:var(--muted);cursor:pointer;font-size:1.1rem;padding:4px;line-height:1;border-radius:6px;transition:all .2s}
+.fp-clear:hover{color:var(--danger);background:rgba(231,76,60,.08)}
+
+/* ── PATIENT CONTEXT ── */
+.ctx-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.ctx-field{display:flex;flex-direction:column;gap:5px}
+.ctx-label{font-size:.75rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.ctx-input{border:1.5px solid var(--border);border-radius:8px;padding:9px 12px;font-family:var(--font-b);font-size:.88rem;outline:none;transition:border-color .2s;width:100%}
+.ctx-input:focus{border-color:var(--teal)}
+.ctx-full{grid-column:1/-1}
+.ctx-textarea{border:1.5px solid var(--border);border-radius:8px;padding:10px 12px;font-family:var(--font-b);font-size:.88rem;outline:none;resize:vertical;min-height:80px;width:100%;transition:border-color .2s}
+.ctx-textarea:focus{border-color:var(--teal)}
+
+/* ── ANALYSIS TYPE TOGGLES ── */
+.at-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.at-item{border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:10px}
+.at-item.checked{border-color:var(--teal);background:rgba(14,138,135,.05)}
+.at-item input{display:none}
+.at-check{width:18px;height:18px;border:2px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;font-size:.65rem;color:white}
+.at-item.checked .at-check{background:var(--teal);border-color:var(--teal)}
+.at-label{font-size:.82rem;font-weight:600;color:var(--text)}
+.at-desc{font-size:.7rem;color:var(--muted);margin-top:1px}
+.at-emoji{font-size:1.1rem}
+
+/* ── ANALYZE BTN ── */
+.btn-analyze{width:100%;background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:white;border:none;border-radius:10px;padding:14px 24px;font-weight:700;font-size:1rem;cursor:pointer;font-family:var(--font-b);transition:all .3s;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;overflow:hidden}
+.btn-analyze:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 28px rgba(14,138,135,.35)}
+.btn-analyze:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.btn-analyze .spinner{width:18px;height:18px;border:2.5px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin 1s linear infinite;display:none}
+.btn-analyze.loading .spinner{display:block}
+.btn-analyze.loading .btn-text{opacity:.7}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── RESULTS ── */
+.results{display:none}
+.results.show{display:block;animation:fadeIn .5s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── RESULT SECTIONS ── */
+.rs-section{margin-bottom:20px}
+.rs-head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.rs-icon{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.rs-icon.green{background:rgba(16,185,129,.12)}
+.rs-icon.blue{background:rgba(14,138,135,.12)}
+.rs-icon.orange{background:rgba(243,156,18,.12)}
+.rs-icon.red{background:rgba(231,76,60,.12)}
+.rs-icon.violet{background:rgba(139,92,246,.12)}
+.rs-title{font-size:.92rem;font-weight:800;color:var(--dark)}
+.rs-sub{font-size:.72rem;color:var(--muted);margin-top:1px}
+
+/* Medicine list */
+.med-list{display:flex;flex-direction:column;gap:10px}
+.med-item{background:var(--cream);border-radius:10px;padding:14px 16px;border-left:3px solid var(--teal)}
+.med-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.med-name{font-size:.9rem;font-weight:700;color:var(--dark)}
+.med-cat{font-size:.65rem;font-weight:800;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:20px;background:rgba(14,138,135,.1);color:var(--teal-dark)}
+.med-dosage{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.med-dosage::before{content:'💊';font-size:.85rem}
+.med-note{font-size:.75rem;color:var(--muted);margin-top:5px;line-height:1.5;font-style:italic}
+
+/* Findings */
+.finding-list{display:flex;flex-direction:column;gap:8px}
+.finding-item{display:flex;gap:10px;padding:12px 14px;background:var(--cream);border-radius:9px}
+.fi-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.fi-dot.critical{background:var(--danger)}
+.fi-dot.warning{background:var(--warning)}
+.fi-dot.normal{background:var(--success)}
+.fi-dot.info{background:var(--teal)}
+.fi-text{font-size:.84rem;color:var(--text);line-height:1.5}
+.fi-sev{font-size:.67rem;font-weight:800;text-transform:uppercase;padding:2px 7px;border-radius:20px;margin-top:4px;display:inline-block}
+.fi-sev.critical{background:rgba(231,76,60,.1);color:var(--danger)}
+.fi-sev.warning{background:rgba(243,156,18,.1);color:#92400E}
+.fi-sev.normal{background:rgba(39,174,96,.1);color:#166534}
+
+/* Risk timeline */
+.risk-timeline{display:flex;flex-direction:column;gap:10px}
+.risk-item{display:flex;gap:12px;padding:13px 16px;border-radius:10px;border:1px solid var(--border);background:white}
+.ri-time{font-size:.72rem;font-weight:700;color:var(--muted);white-space:nowrap;padding-top:2px;min-width:60px}
+.ri-condition{font-size:.86rem;font-weight:700;color:var(--dark);margin-bottom:3px}
+.ri-desc{font-size:.76rem;color:var(--muted);line-height:1.5}
+.ri-risk{display:inline-flex;align-items:center;gap:4px;font-size:.67rem;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:5px}
+.ri-risk.high{background:rgba(231,76,60,.1);color:var(--danger)}
+.ri-risk.medium{background:rgba(243,156,18,.1);color:#92400E}
+.ri-risk.low{background:rgba(39,174,96,.1);color:#166534}
+.ri-risk::before{content:'●';font-size:.55rem}
+
+/* Summary box */
+.summary-box{background:linear-gradient(135deg,rgba(14,138,135,.06),rgba(139,92,246,.06));border:1px solid rgba(14,138,135,.15);border-radius:12px;padding:18px 20px}
+.sb-heading{font-size:.82rem;font-weight:800;color:var(--teal-dark);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.sb-text{font-size:.88rem;color:var(--text);line-height:1.7}
+
+/* Confidence bar */
+.conf-bar{display:flex;align-items:center;gap:12px;margin-top:16px;padding:12px 16px;background:var(--cream);border-radius:9px}
+.cb-label{font-size:.78rem;color:var(--muted);font-weight:600;min-width:80px}
+.cb-track{flex:1;height:7px;background:var(--border);border-radius:20px;overflow:hidden}
+.cb-fill{height:100%;border-radius:20px;transition:width .8s ease}
+.cb-fill.high{background:linear-gradient(90deg,var(--success),var(--emerald))}
+.cb-fill.medium{background:linear-gradient(90deg,var(--warning),#F59E0B)}
+.cb-fill.low{background:linear-gradient(90deg,var(--coral),var(--danger))}
+.cb-pct{font-size:.78rem;font-weight:700;color:var(--dark);min-width:32px;text-align:right}
+
+/* ── RIGHT SIDEBAR ── */
+.tip-card{margin-bottom:16px}
+.tip-item{display:flex;gap:12px;padding:14px;border-bottom:1px solid var(--border)}
+.tip-item:last-child{border-bottom:none}
+.ti-num{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal-dark));color:white;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ti-text{font-size:.82rem;color:var(--text);line-height:1.5}
+.ti-text strong{color:var(--dark);display:block;margin-bottom:2px}
+
+/* History item */
+.hist-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;transition:all .2s}
+.hist-item:last-child{border-bottom:none}
+.hist-item:hover{opacity:.8}
+.hi-icon{font-size:1.5rem;flex-shrink:0}
+.hi-name{font-size:.82rem;font-weight:600;color:var(--dark)}
+.hi-time{font-size:.72rem;color:var(--muted)}
+.hi-type{font-size:.68rem;font-weight:700;text-transform:uppercase;padding:2px 7px;border-radius:20px;background:rgba(14,138,135,.1);color:var(--teal-dark);margin-top:3px;display:inline-block}
+
+/* ── DISCLAIMER ── */
+.disclaimer{background:rgba(243,156,18,.08);border:1px solid rgba(243,156,18,.25);border-radius:10px;padding:14px 16px;margin-top:20px;display:flex;gap:10px}
+.disc-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.disc-text{font-size:.75rem;color:#92400E;line-height:1.6}
+.disc-text strong{display:block;margin-bottom:2px;font-size:.78rem}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:40px 20px}
+.es-icon{font-size:3.5rem;margin-bottom:14px;display:block}
+.es-title{font-size:.95rem;font-weight:700;color:var(--dark);margin-bottom:6px}
+.es-sub{font-size:.82rem;color:var(--muted);line-height:1.5}
+
+
+
+/* ── LOADING STATE ── */
+.loading-overlay{display:none;flex-direction:column;align-items:center;justify-content:center;padding:50px 20px;text-align:center}
+.loading-overlay.show{display:flex}
+.lo-spinner{width:52px;height:52px;border:4px solid rgba(14,138,135,.15);border-top-color:var(--teal);border-radius:50%;animation:spin 1s linear infinite;margin-bottom:20px}
+.lo-text{font-size:.95rem;font-weight:700;color:var(--dark);margin-bottom:6px}
+.lo-sub{font-size:.8rem;color:var(--muted)}
+.lo-steps{display:flex;flex-direction:column;gap:6px;margin-top:16px;text-align:left}
+.lo-step{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:8px}
+.lo-step.active{color:var(--teal);background:rgba(14,138,135,.06)}
+.lo-step.done{color:var(--success)}
+.lo-step::before{content:'○';font-size:.7rem}
+.lo-step.active::before{content:'●';animation:pulse 1s infinite}
+.lo-step.done::before{content:'✓';font-size:.8rem}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:white;padding:12px 20px;border-radius:10px;font-size:.85rem;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;max-width:300px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+/* Print button */
+.btn-print{background:transparent;border:1.5px solid var(--border);border-radius:8px;padding:8px 16px;font-family:var(--font-b);font-size:.8rem;font-weight:600;cursor:pointer;color:var(--muted);transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn-print:hover{border-color:var(--teal);color:var(--teal)}
+.results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:10px}
+.rh-title{font-family:var(--font-d);font-size:1.2rem;color:var(--dark)}
+.rh-time{font-size:.72rem;color:var(--muted);margin-top:3px}
+
+@media print{
+  .nav,.hero,.right-col,.btn-print,.btn-analyze,.upload-zone,.card-header{display:none!important}
+  .main{grid-template-columns:1fr;padding:0}
+  .results{display:block!important}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="logo"><span class="logo-icon">🏥</span> MediConnect</a>
+    <div class="nav-badge">✦ AI Analysis</div>
+    <div class="nav-right">
+      <div class="doc-pill" id="docPill">👨‍⚕️ <span id="docName">Doctor Panel</span></div>
+      <a href="doctor-channel.html" class="back-link">← Channel</a>
+      <a href="index.html" class="back-link">🏠 Home</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-tag"><span class="dot"></span> Powered by Gemini Vision AI</div>
+    <h1>Medical Document<br><span>AI Analysis</span></h1>
+    <p>Upload lab reports, X-rays, prescriptions or clinical documents. Our AI analyses findings, suggests medicines, and predicts future health risks — supporting your clinical decisions.</p>
+    <div class="hero-stats">
+      <div class="hs"><div class="hs-num">15+</div><div class="hs-label">Document Types</div></div>
+      <div class="hs"><div class="hs-num">95%</div><div class="hs-label">Avg Accuracy</div></div>
+      <div class="hs"><div class="hs-num">&lt;30s</div><div class="hs-label">Analysis Time</div></div>
+      <div class="hs"><div class="hs-num">HIPAA</div><div class="hs-label">Guidelines</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- LEFT: Upload + Results -->
+  <div class="left-col">
+
+    <!-- Upload Card -->
+    <div class="card" style="margin-bottom:24px">
+      <div class="card-header">
+        <div class="card-icon teal">🔬</div>
+        <div>
+          <div class="card-title">Upload Medical Document</div>
+          <div class="card-sub">Images, PDFs, lab reports, X-rays, prescriptions</div>
+        </div>
+      </div>
+      <div class="card-body">
+
+
+
+
+        <!-- Drop Zone -->
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <span class="uz-icon">📋</span>
+          <div class="uz-title">Drop your medical document here</div>
+          <div class="uz-sub">or click to browse from your device</div>
+          <div class="uz-types">
+            <span class="uz-type img">JPG</span>
+            <span class="uz-type img">PNG</span>
+            <span class="uz-type img">WEBP</span>
+            <span class="uz-type pdf">PDF (image)</span>
+          </div>
+        </div>
+        <input type="file" id="fileInput" accept="image/*,.pdf" onchange="handleFileSelect(event)">
+
+        <!-- File preview -->
+        <div class="file-preview" id="filePreview">
+          <img id="previewImg" class="fp-img" src="" alt="Document preview" style="display:none">
+          <div id="pdfPlaceholder" style="display:none;text-align:center;padding:20px;background:rgba(244,132,95,.06);border-radius:8px;">
+            <div style="font-size:3rem">📄</div>
+            <div style="font-size:.85rem;color:var(--muted);margin-top:6px">PDF Document</div>
+          </div>
+          <div class="fp-info">
+            <span class="fp-icon" id="fpIcon">📋</span>
+            <span class="fp-name" id="fpName">—</span>
+            <span class="fp-size" id="fpSize">—</span>
+            <button class="fp-clear" onclick="clearFile()" title="Remove file">✕</button>
+          </div>
+        </div>
+
+        <!-- Patient Context -->
+        <div style="margin-top:20px;padding-top:20px;border-top:1px solid var(--border)">
+          <div style="font-size:.82rem;font-weight:700;color:var(--dark);margin-bottom:14px;display:flex;align-items:center;gap:6px">
+            🧑‍⚕️ Patient Context <span style="font-weight:400;color:var(--muted);font-size:.75rem">(optional, improves accuracy)</span>
+          </div>
+          <div class="ctx-grid">
+            <div class="ctx-field">
+              <label class="ctx-label">Patient Name</label>
+              <input class="ctx-input" id="ctxName" placeholder="e.g. Ram Bahadur">
+            </div>
+            <div class="ctx-field">
+              <label class="ctx-label">Age / Gender</label>
+              <input class="ctx-input" id="ctxAge" placeholder="e.g. 45M">
+            </div>
+            <div class="ctx-field">
+              <label class="ctx-label">Chief Complaint</label>
+              <input class="ctx-input" id="ctxComplaint" placeholder="e.g. chest pain, 3 days">
+            </div>
+            <div class="ctx-field">
+              <label class="ctx-label">Known Conditions</label>
+              <input class="ctx-input" id="ctxConditions" placeholder="e.g. Diabetes, Hypertension">
+            </div>
+            <div class="ctx-field ctx-full">
+              <label class="ctx-label">Current Medications</label>
+              <input class="ctx-input" id="ctxMeds" placeholder="e.g. Metformin 500mg, Amlodipine 5mg">
+            </div>
+            <div class="ctx-field ctx-full">
+              <label class="ctx-label">Additional Notes</label>
+              <textarea class="ctx-textarea" id="ctxNotes" placeholder="Any additional clinical observations, allergies, family history..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Analysis Type Selection -->
+        <div style="margin-top:4px">
+          <div style="font-size:.82rem;font-weight:700;color:var(--dark);margin-bottom:12px">🎯 Analysis Modules</div>
+          <div class="at-grid">
+            <label class="at-item checked" id="at-findings" onclick="toggleAt(this)">
+              <div class="at-check">✓</div>
+              <div><div style="display:flex;align-items:center;gap:6px"><span class="at-emoji">🔍</span><span class="at-label">Key Findings</span></div><div class="at-desc">Identify abnormalities</div></div>
+            </label>
+            <label class="at-item checked" id="at-medicines" onclick="toggleAt(this)">
+              <div class="at-check">✓</div>
+              <div><div style="display:flex;align-items:center;gap:6px"><span class="at-emoji">💊</span><span class="at-label">Medicine Suggestions</span></div><div class="at-desc">Evidence-based Rx</div></div>
+            </label>
+            <label class="at-item checked" id="at-risks" onclick="toggleAt(this)">
+              <div class="at-check">✓</div>
+              <div><div style="display:flex;align-items:center;gap:6px"><span class="at-emoji">📈</span><span class="at-label">Risk Prediction</span></div><div class="at-desc">Future health issues</div></div>
+            </label>
+            <label class="at-item checked" id="at-lifestyle" onclick="toggleAt(this)">
+              <div class="at-check">✓</div>
+              <div><div style="display:flex;align-items:center;gap:6px"><span class="at-emoji">🌿</span><span class="at-label">Lifestyle Advice</span></div><div class="at-desc">Diet & preventive care</div></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Analyze Button -->
+        <button class="btn-analyze" id="analyzeBtn" onclick="analyzeDocument()">
+          <div class="spinner"></div>
+          <span class="btn-text">🧠 Analyse with Gemini AI</span>
+        </button>
+
+        <div class="disclaimer">
+          <span class="disc-icon">⚠️</span>
+          <div class="disc-text">
+            <strong>Clinical Decision Support Only</strong>
+            AI analysis is for informational support. Always apply clinical judgement. Not a substitute for professional diagnosis. Verify all suggestions before prescribing.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Card -->
+    <div class="card" id="resultsCard">
+      <div class="card-header">
+        <div class="card-icon violet">✨</div>
+        <div>
+          <div class="card-title">AI Analysis Report</div>
+          <div class="card-sub">Gemini Vision AI • Medical Document Interpretation</div>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <!-- Loading state -->
+        <div class="loading-overlay" id="loadingOverlay">
+          <div class="lo-spinner"></div>
+          <div class="lo-text">Analysing document…</div>
+          <div class="lo-sub">Gemini Vision is reading your medical document</div>
+          <div class="lo-steps">
+            <div class="lo-step active" id="step1">Uploading & encoding document</div>
+            <div class="lo-step" id="step2">Extracting medical information</div>
+            <div class="lo-step" id="step3">Identifying findings & diagnoses</div>
+            <div class="lo-step" id="step4">Generating medicine suggestions</div>
+            <div class="lo-step" id="step5">Predicting future health risks</div>
+            <div class="lo-step" id="step6">Compiling final report</div>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div class="empty-state" id="emptyState">
+          <span class="es-icon">🤖</span>
+          <div class="es-title">Ready for Analysis</div>
+          <div class="es-sub">Upload a medical document and click Analyse to get AI-powered clinical insights, medicine suggestions, and health risk predictions.</div>
+        </div>
+
+        <!-- Results -->
+        <div class="results" id="resultsContainer">
+          <div class="results-header">
+            <div class="rh-left">
+              <div class="rh-title">Analysis Complete</div>
+              <div class="rh-time" id="analysisTime"></div>
+            </div>
+            <button class="btn-print" onclick="window.print()">🖨️ Print Report</button>
+          </div>
+
+          <!-- Summary -->
+          <div class="rs-section" id="sectionSummary" style="display:none">
+            <div class="summary-box">
+              <div class="sb-heading">📋 Clinical Summary</div>
+              <div class="sb-text" id="summaryText"></div>
+            </div>
+          </div>
+
+          <!-- Confidence -->
+          <div id="confidenceBar" style="display:none">
+            <div class="conf-bar">
+              <span class="cb-label">AI Confidence</span>
+              <div class="cb-track"><div class="cb-fill" id="confFill" style="width:0%"></div></div>
+              <span class="cb-pct" id="confPct">—</span>
+            </div>
+          </div>
+
+          <!-- Key Findings -->
+          <div class="rs-section" id="sectionFindings" style="display:none;margin-top:20px">
+            <div class="rs-head">
+              <div class="rs-icon blue">🔍</div>
+              <div><div class="rs-title">Key Findings</div><div class="rs-sub">Identified from document</div></div>
+            </div>
+            <div class="finding-list" id="findingsList"></div>
+          </div>
+
+          <!-- Medicine Suggestions -->
+          <div class="rs-section" id="sectionMeds" style="display:none;margin-top:20px">
+            <div class="rs-head">
+              <div class="rs-icon green">💊</div>
+              <div><div class="rs-title">Suggested Medicines</div><div class="rs-sub">Evidence-based pharmacotherapy</div></div>
+            </div>
+            <div class="med-list" id="medsList"></div>
+          </div>
+
+          <!-- Risk Predictions -->
+          <div class="rs-section" id="sectionRisks" style="display:none;margin-top:20px">
+            <div class="rs-head">
+              <div class="rs-icon orange">📈</div>
+              <div><div class="rs-title">Health Risk Predictions</div><div class="rs-sub">Future health trajectory</div></div>
+            </div>
+            <div class="risk-timeline" id="riskList"></div>
+          </div>
+
+          <!-- Lifestyle -->
+          <div class="rs-section" id="sectionLifestyle" style="display:none;margin-top:20px">
+            <div class="rs-head">
+              <div class="rs-icon violet">🌿</div>
+              <div><div class="rs-title">Lifestyle & Preventive Care</div><div class="rs-sub">Recommendations for better outcomes</div></div>
+            </div>
+            <div class="finding-list" id="lifestyleList"></div>
+          </div>
+
+          <!-- Follow-up -->
+          <div class="rs-section" id="sectionFollowup" style="display:none;margin-top:20px">
+            <div class="rs-head">
+              <div class="rs-icon red">📅</div>
+              <div><div class="rs-title">Follow-up & Referrals</div><div class="rs-sub">Recommended next steps</div></div>
+            </div>
+            <div class="finding-list" id="followupList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT SIDEBAR -->
+  <div class="right-col">
+
+    <!-- How to use -->
+    <div class="card tip-card">
+      <div class="card-header">
+        <div class="card-icon gold">💡</div>
+        <div><div class="card-title">How to Use</div><div class="card-sub">Tips for best results</div></div>
+      </div>
+      <div>
+        <div class="tip-item">
+          <div class="ti-num">1</div>
+          <div class="ti-text"><strong>Upload the document</strong>Clear photos or scans give better accuracy. Supported: lab reports, X-rays, ECG, prescriptions.</div>
+        </div>
+        <div class="tip-item">
+          <div class="ti-num">2</div>
+          <div class="ti-text"><strong>Add patient context</strong>Name, age, complaints and known conditions improve AI accuracy significantly.</div>
+        </div>
+        <div class="tip-item">
+          <div class="ti-num">3</div>
+          <div class="ti-text"><strong>Select modules</strong>Choose which analysis types you need — findings, medicines, risks, or all.</div>
+        </div>
+        <div class="tip-item">
+          <div class="ti-num">4</div>
+          <div class="ti-text"><strong>Review & print</strong>Examine the report carefully. Print for patient records. Always verify before prescribing.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Supported Document Types -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon teal">📄</div>
+        <div><div class="card-title">Supported Documents</div></div>
+      </div>
+      <div class="card-body" style="padding:16px 20px">
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;font-size:.82rem"><span>🩸</span> <span>Blood / CBC / Lipid Reports</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.82rem"><span>🫁</span> <span>Chest X-Ray & CT Scans</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.82rem"><span>❤️</span> <span>ECG / EEG Reports</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.82rem"><span>🧪</span> <span>Urine / Stool Analysis</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.82rem"><span>💊</span> <span>Prescriptions & Discharge Summaries</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.82rem"><span>🔬</span> <span>Biopsy & Pathology Reports</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.82rem"><span>🦴</span> <span>Bone Density & Ortho Reports</span></div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:.82rem"><span>👁️</span> <span>Ophthalmology Reports</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Analyses -->
+    <div class="card" style="margin-top:16px">
+      <div class="card-header">
+        <div class="card-icon violet">🕐</div>
+        <div><div class="card-title">Recent Analyses</div><div class="card-sub">This session</div></div>
+      </div>
+      <div class="card-body" style="padding:0 20px">
+        <div id="historyList">
+          <div class="empty-state" style="padding:24px 0">
+            <span class="es-icon" style="font-size:2rem">📂</span>
+            <div class="es-sub">No analyses yet this session</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let currentFile = null;
+let analysisHistory = [];
+// ── GEMINI API KEY (hardcoded — do not expose to end users) ──
+const GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY_HERE';
+
+// Init on load
+window.addEventListener('DOMContentLoaded', () => {
+  checkAuth();
+});
+
+function checkAuth() {
+  const token = localStorage.getItem('mc_token');
+  const user  = localStorage.getItem('mc_user');
+  if (!token || !user) {
+    window.location.href = 'auth.html';
+    return;
+  }
+  try {
+    const u = JSON.parse(user);
+    if (u.role !== 'doctor' && u.role !== 'admin') {
+      showToast('Doctor access required', 'error');
+      setTimeout(() => window.location.href = 'index.html', 1500);
+      return;
+    }
+    document.getElementById('docName').textContent = u.name || 'Doctor';
+  } catch(e) {}
+}
+
+
+
+// ── FILE HANDLING ──
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+}
+
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if (file) processFile(file);
+}
+
+function processFile(file) {
+  const allowed = ['image/jpeg','image/png','image/webp','image/gif','application/pdf'];
+  if (!allowed.includes(file.type)) {
+    showToast('Unsupported file type. Use JPG, PNG, WEBP, or PDF.', 'error');
+    return;
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    showToast('File too large. Maximum 20MB.', 'error');
+    return;
+  }
+  currentFile = file;
+  const preview = document.getElementById('filePreview');
+  preview.style.display = 'block';
+  document.getElementById('uploadZone').classList.add('has-file');
+  document.getElementById('fpName').textContent = file.name;
+  document.getElementById('fpSize').textContent = formatSize(file.size);
+  if (file.type.startsWith('image/')) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = document.getElementById('previewImg');
+      img.src = e.target.result;
+      img.style.display = 'block';
+      document.getElementById('pdfPlaceholder').style.display = 'none';
+      document.getElementById('fpIcon').textContent = '🖼️';
+    };
+    reader.readAsDataURL(file);
+  } else {
+    document.getElementById('previewImg').style.display = 'none';
+    document.getElementById('pdfPlaceholder').style.display = 'block';
+    document.getElementById('fpIcon').textContent = '📄';
+  }
+  showToast('Document loaded!', 'success');
+}
+
+function clearFile() {
+  currentFile = null;
+  document.getElementById('filePreview').style.display = 'none';
+  document.getElementById('uploadZone').classList.remove('has-file');
+  document.getElementById('previewImg').src = '';
+  document.getElementById('fileInput').value = '';
+}
+
+function formatSize(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1) + ' KB';
+  return (bytes/1024/1024).toFixed(1) + ' MB';
+}
+
+// ── ANALYSIS TOGGLE ──
+function toggleAt(el) {
+  el.classList.toggle('checked');
+  el.querySelector('.at-check').textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+function getCheckedModules() {
+  const ids = ['at-findings','at-medicines','at-risks','at-lifestyle'];
+  return ids.filter(id => document.getElementById(id).classList.contains('checked'))
+            .map(id => id.replace('at-',''));
+}
+
+// ── MAIN ANALYSIS ──
+async function analyzeDocument() {
+  if (!currentFile) {
+    showToast('Please upload a medical document first', 'error');
+    return;
+  }
+  const modules = getCheckedModules();
+  if (modules.length === 0) {
+    showToast('Select at least one analysis module', 'error');
+    return;
+  }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  // Show loading
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('resultsContainer').style.display = 'none';
+  document.getElementById('loadingOverlay').classList.add('show');
+
+  // Animate loading steps
+  const steps = ['step1','step2','step3','step4','step5','step6'];
+  let si = 0;
+  const stepInterval = setInterval(() => {
+    if (si > 0) {
+      document.getElementById(steps[si-1]).className = 'lo-step done';
+    }
+    if (si < steps.length) {
+      document.getElementById(steps[si]).className = 'lo-step active';
+      si++;
+    } else {
+      clearInterval(stepInterval);
+    }
+  }, 900);
+
+  try {
+    // Convert file to base64
+    const base64Data = await fileToBase64(currentFile);
+    const mimeType   = currentFile.type === 'application/pdf' ? 'image/jpeg' : currentFile.type;
+
+    // Build context
+    const ctxName      = document.getElementById('ctxName').value.trim();
+    const ctxAge       = document.getElementById('ctxAge').value.trim();
+    const ctxComplaint = document.getElementById('ctxComplaint').value.trim();
+    const ctxConditions= document.getElementById('ctxConditions').value.trim();
+    const ctxMeds      = document.getElementById('ctxMeds').value.trim();
+    const ctxNotes     = document.getElementById('ctxNotes').value.trim();
+
+    const contextStr = [
+      ctxName       ? `Patient Name: ${ctxName}` : '',
+      ctxAge        ? `Age/Gender: ${ctxAge}` : '',
+      ctxComplaint  ? `Chief Complaint: ${ctxComplaint}` : '',
+      ctxConditions ? `Known Conditions: ${ctxConditions}` : '',
+      ctxMeds       ? `Current Medications: ${ctxMeds}` : '',
+      ctxNotes      ? `Additional Notes: ${ctxNotes}` : '',
+    ].filter(Boolean).join('\n');
+
+    // Build prompt
+    const modulesMap = {
+      findings: `
+KEY FINDINGS:
+List 4-7 significant findings from the document. For each:
+- finding: [description]
+- severity: critical/warning/normal/info
+`,
+      medicines: `
+MEDICINE SUGGESTIONS:
+Suggest 3-6 evidence-based medicines. For each:
+- name: [generic name]
+- category: [drug class]
+- dosage: [dose, frequency, route]
+- note: [indication, precautions, contraindications]
+`,
+      risks: `
+HEALTH RISK PREDICTIONS:
+Predict 3-5 future health risks. For each:
+- timeframe: [e.g. 1-2 years, 5-10 years]
+- condition: [condition name]
+- description: [brief explanation]
+- risk_level: high/medium/low
+`,
+      lifestyle: `
+LIFESTYLE & PREVENTIVE CARE:
+Give 4-6 specific lifestyle recommendations. For each:
+- advice: [recommendation]
+- severity: info/warning/normal
+`,
+    };
+
+    const requestedModules = modules.map(m => modulesMap[m]).join('\n');
+
+    const prompt = `You are an expert medical AI assistant supporting clinical decision-making for licensed doctors.
+
+Analyse the provided medical document image carefully and respond ONLY with valid JSON.
+
+${contextStr ? `PATIENT CONTEXT:\n${contextStr}\n` : ''}
+
+Provide analysis in this EXACT JSON structure (include only the requested sections):
+{
+  "document_type": "type of medical document",
+  "confidence": 85,
+  "summary": "2-3 sentence clinical summary of the document and key concerns",
+  ${modules.includes('findings') ? `"findings": [
+    {"finding": "...", "severity": "critical|warning|normal|info"}
+  ],` : ''}
+  ${modules.includes('medicines') ? `"medicines": [
+    {"name": "...", "category": "...", "dosage": "...", "note": "..."}
+  ],` : ''}
+  ${modules.includes('risks') ? `"risks": [
+    {"timeframe": "...", "condition": "...", "description": "...", "risk_level": "high|medium|low"}
+  ],` : ''}
+  ${modules.includes('lifestyle') ? `"lifestyle": [
+    {"advice": "...", "severity": "info|warning|normal"}
+  ],` : ''}
+  ${modules.includes('findings') ? `"followup": [
+    {"advice": "...", "severity": "info|warning|normal"}
+  ]` : '"followup": []'}
+}
+
+IMPORTANT:
+- Respond ONLY with valid JSON, no markdown, no explanation
+- Be medically accurate and specific
+- Use generic drug names
+- Flag critical values clearly
+- Base suggestions on standard clinical guidelines`;
+
+    clearInterval(stepInterval);
+
+    // Call Gemini API
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              {
+                inline_data: {
+                  mime_type: mimeType,
+                  data: base64Data
+                }
+              }
+            ]
+          }],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 4096,
+          }
+        })
+      }
+    );
+
+    if (!response.ok) {
+      const errData = await response.json();
+      throw new Error(errData.error?.message || `API error ${response.status}`);
+    }
+
+    const data = await response.json();
+    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+    // Parse JSON from response
+    const cleaned = rawText.replace(/```json\n?/g,'').replace(/```\n?/g,'').trim();
+    let result;
+    try {
+      result = JSON.parse(cleaned);
+    } catch(pe) {
+      // Try extracting JSON from text
+      const match = cleaned.match(/\{[\s\S]+\}/);
+      if (match) result = JSON.parse(match[0]);
+      else throw new Error('Could not parse AI response as JSON');
+    }
+
+    // Mark all steps done
+    steps.forEach(s => document.getElementById(s).className = 'lo-step done');
+    await sleep(400);
+
+    renderResults(result, modules);
+
+    // Add to history
+    analysisHistory.unshift({
+      name: currentFile.name,
+      type: result.document_type || 'Medical Document',
+      time: new Date().toLocaleTimeString(),
+      result
+    });
+    renderHistory();
+
+    showToast('Analysis complete!', 'success');
+  } catch(err) {
+    clearInterval(stepInterval);
+    console.error('Analysis error:', err);
+    showToast('Error: ' + (err.message || 'Analysis failed'), 'error');
+    document.getElementById('loadingOverlay').classList.remove('show');
+    document.getElementById('emptyState').style.display = 'block';
+  } finally {
+    btn.classList.remove('loading');
+    btn.disabled = false;
+  }
+}
+
+function fileToBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const b64 = reader.result.split(',')[1];
+      resolve(b64);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// ── RENDER RESULTS ──
+function renderResults(data, modules) {
+  document.getElementById('loadingOverlay').classList.remove('show');
+  document.getElementById('resultsContainer').style.display = 'block';
+  document.getElementById('resultsContainer').classList.add('show');
+
+  // Time
+  document.getElementById('analysisTime').textContent =
+    `Analysed at ${new Date().toLocaleTimeString()} · ${data.document_type || 'Medical Document'}`;
+
+  // Summary
+  if (data.summary) {
+    document.getElementById('summaryText').textContent = data.summary;
+    document.getElementById('sectionSummary').style.display = 'block';
+  }
+
+  // Confidence
+  if (data.confidence) {
+    const pct = Math.min(100, Math.max(0, data.confidence));
+    const fill = document.getElementById('confFill');
+    fill.style.width = pct + '%';
+    fill.className = 'cb-fill ' + (pct >= 75 ? 'high' : pct >= 50 ? 'medium' : 'low');
+    document.getElementById('confPct').textContent = pct + '%';
+    document.getElementById('confidenceBar').style.display = 'block';
+    setTimeout(() => fill.style.width = pct + '%', 100);
+  }
+
+  // Findings
+  if (modules.includes('findings') && data.findings?.length) {
+    const list = document.getElementById('findingsList');
+    list.innerHTML = data.findings.map(f => `
+      <div class="finding-item">
+        <div class="fi-dot ${f.severity || 'info'}"></div>
+        <div>
+          <div class="fi-text">${escHtml(f.finding)}</div>
+          <span class="fi-sev ${f.severity || 'info'}">${(f.severity || 'info').toUpperCase()}</span>
+        </div>
+      </div>`).join('');
+    document.getElementById('sectionFindings').style.display = 'block';
+  }
+
+  // Medicines
+  if (modules.includes('medicines') && data.medicines?.length) {
+    const list = document.getElementById('medsList');
+    list.innerHTML = data.medicines.map(m => `
+      <div class="med-item">
+        <div class="med-top">
+          <span class="med-name">💊 ${escHtml(m.name)}</span>
+          <span class="med-cat">${escHtml(m.category || '')}</span>
+        </div>
+        <div class="med-dosage">${escHtml(m.dosage || '')}</div>
+        ${m.note ? `<div class="med-note">${escHtml(m.note)}</div>` : ''}
+      </div>`).join('');
+    document.getElementById('sectionMeds').style.display = 'block';
+  }
+
+  // Risks
+  if (modules.includes('risks') && data.risks?.length) {
+    const list = document.getElementById('riskList');
+    list.innerHTML = data.risks.map(r => `
+      <div class="risk-item">
+        <div class="ri-time">⏱ ${escHtml(r.timeframe || '')}</div>
+        <div class="ri-body">
+          <div class="ri-condition">${escHtml(r.condition)}</div>
+          <div class="ri-desc">${escHtml(r.description || '')}</div>
+          <span class="ri-risk ${r.risk_level || 'medium'}">${(r.risk_level || 'medium').toUpperCase()} RISK</span>
+        </div>
+      </div>`).join('');
+    document.getElementById('sectionRisks').style.display = 'block';
+  }
+
+  // Lifestyle
+  if (modules.includes('lifestyle') && data.lifestyle?.length) {
+    const list = document.getElementById('lifestyleList');
+    list.innerHTML = data.lifestyle.map(l => `
+      <div class="finding-item">
+        <div class="fi-dot ${l.severity || 'info'}"></div>
+        <div class="fi-text">🌿 ${escHtml(l.advice)}</div>
+      </div>`).join('');
+    document.getElementById('sectionLifestyle').style.display = 'block';
+  }
+
+  // Follow-up
+  if (data.followup?.length) {
+    const list = document.getElementById('followupList');
+    list.innerHTML = data.followup.map(f => `
+      <div class="finding-item">
+        <div class="fi-dot ${f.severity || 'info'}"></div>
+        <div class="fi-text">📅 ${escHtml(f.advice)}</div>
+      </div>`).join('');
+    document.getElementById('sectionFollowup').style.display = 'block';
+  }
+}
+
+function renderHistory() {
+  const container = document.getElementById('historyList');
+  if (analysisHistory.length === 0) return;
+  container.innerHTML = analysisHistory.slice(0,5).map((h,i) => `
+    <div class="hist-item" onclick="showHistoryItem(${i})">
+      <div class="hi-icon">📋</div>
+      <div class="hi-info">
+        <div class="hi-name">${escHtml(h.name)}</div>
+        <div class="hi-time">${h.time}</div>
+        <span class="hi-type">${escHtml(h.type)}</span>
+      </div>
+    </div>`).join('');
+}
+
+function showHistoryItem(i) {
+  const h = analysisHistory[i];
+  if (!h) return;
+  renderResults(h.result, ['findings','medicines','risks','lifestyle']);
+  window.scrollTo({top: document.getElementById('resultsCard').offsetTop - 80, behavior:'smooth'});
+}
+
+function escHtml(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
